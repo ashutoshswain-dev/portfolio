@@ -687,7 +687,7 @@ function OrbitalSatellites({
   );
 }
 
-const SHUTTLE_URL = "/models/space-shuttle/scene.glb";
+const SHUTTLE_URL = "/models/space-shuttle/scene.glb?v=2";
 // Deferred inside Rig after initial mount/idle so the shuttle GLB never blocks Rocket, Earth, or Astronaut paint.
 
 function SpaceShuttleFlyby({
