@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js / Vercel build output
+.next/
+out/
+.vercel/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+
+# Scratch / debug screenshots & temporary artifacts
+tmp/
+scratch/
+debug-*.png
+screenshot-*.png
+*.tmp

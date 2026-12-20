@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Lead {
+  id           String   @id @default(cuid())
+  ticketId     String   @unique
+  name         String
+  email        String
+  company      String?
+  projectTypes String[]
+  timeline     String?
+  message      String
+  emailSent    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Stamp {
+  id        String   @id @default(cuid())
+  author    String
+  note      String
+  tag       String   @default("NOTE")
+  color     String   @default("amber")
+  xPct      Float    @default(50)
+  yPct      Float    @default(50)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

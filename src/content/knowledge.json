@@ -1,0 +1,112 @@
+[
+  {
+    "id": "kb-identity",
+    "title": "Ashutosh Swain — Profile & Positioning",
+    "category": "identity",
+    "artifactId": "artifact-bio",
+    "href": "/#about",
+    "tags": ["ashutosh", "swain", "bhubaneswar", "india", "full-stack", "ai", "engineer", "builder", "about", "bio", "who"],
+    "content": "Ashutosh Swain (GitHub: ashutoshswain-dev and ASHU00ASHU) is a Full-Stack & AI Systems Engineer based in Bhubaneswar, India. He builds production software by day and architects commercial backends, retrieval-augmented AI engines, ML/research builds, and real-time operational tools outside office hours.",
+    "weight": 1.15
+  },
+  {
+    "id": "kb-tradeos-overview",
+    "title": "TradeOS — Commercial Operations & GST Billing",
+    "category": "project",
+    "artifactId": "artifact-tradeos",
+    "href": "/work/tradeos",
+    "tags": ["tradeos", "gst", "billing", "invoicing", "inventory", "udhaar", "collections", "rbac", "staff", "nestjs", "zod", "postgresql", "redis", "docker", "typescript", "commerce"],
+    "content": "TradeOS is a flagship commercial invoicing, GST billing, inventory, udhaar (credit) collections, and role-based staff management platform built with TypeScript, NestJS, Zod, PostgreSQL, Redis, and Docker Compose.",
+    "weight": 1.25
+  },
+  {
+    "id": "kb-veritas-overview",
+    "title": "Veritas Policy Agent — Conversational Policy Retrieval",
+    "category": "project",
+    "artifactId": "artifact-veritas",
+    "href": "/work/veritas-policy-agent",
+    "tags": ["veritas", "policy", "agent", "ai", "rag", "retrieval", "rrf", "bm25", "fuzzy", "memory", "citation", "grounding", "python", "fastapi", "regression", "tests", "50", "62"],
+    "content": "Veritas Policy Agent is a flagship conversational policy retrieval agent built with Python and FastAPI. It features hybrid RRF (Reciprocal Rank Fusion) search, fuzzy BM25 vocabulary expansion, turn-anchored memory, citation grounding, a 50-case regression gate, and 62 unit tests.",
+    "weight": 1.3
+  },
+  {
+    "id": "kb-veritas-evals",
+    "title": "Veritas Policy Agent — Regression Gate & Unit Tests",
+    "category": "architecture",
+    "artifactId": "artifact-veritas",
+    "href": "/work/veritas-policy-agent",
+    "tags": ["veritas", "testing", "eval", "evaluation", "50-case", "regression", "62", "unit tests", "hallucination", "citations", "grounding", "bm25", "rrf"],
+    "content": "To prevent silent quality drift, Veritas Policy Agent ships with a 50-case regression gate and 62 unit tests. Fuzzy BM25 vocabulary expansion bridges phrasing mismatches with formal policy clauses, while turn-anchored memory and citation grounding keep multi-turn answers auditable.",
+    "weight": 1.15
+  },
+  {
+    "id": "kb-vortexx-overview",
+    "title": "Vortexx Ops — Real-Time Project Management & Client Portal",
+    "category": "project",
+    "artifactId": "artifact-vortexx",
+    "href": "/work/vortexx-ops",
+    "tags": ["vortexx", "ops", "project", "management", "client", "portal", "delivery", "handoffs", "rbac", "real-time", "live", "teams"],
+    "content": "Vortexx Ops is a real-time project management platform and client delivery portal built for internal teams and external clients with granular role-based access control and live deliverable handoffs. Live portal: https://vortexx-ops.com/accounts/login/?next=/",
+    "weight": 1.3
+  },
+  {
+    "id": "kb-hrms-overview",
+    "title": "HRMS Platform — Human Resource Management",
+    "category": "project",
+    "artifactId": "artifact-hrms",
+    "href": "/work/hrms-platform",
+    "tags": ["hrms", "hr", "human resource", "employee", "records", "attendance", "leave", "shift", "tracking", "payroll", "rbac", "enterprise"],
+    "content": "HRMS Platform is an extensible Human Resource Management System covering employee records, attendance, leave management, shift tracking, payroll workflows, and role-based access control (RBAC).",
+    "weight": 1.2
+  },
+  {
+    "id": "kb-stack-summary",
+    "title": "Technical Stack & Tooling",
+    "category": "stack",
+    "artifactId": "artifact-bio",
+    "href": "/#about",
+    "tags": ["stack", "skills", "technologies", "typescript", "python", "nestjs", "fastapi", "nextjs", "react", "tailwind", "postgresql", "prisma", "redis", "zod", "docker", "webgl", "three"],
+    "content": "Core stack: TypeScript, Python, Next.js (App Router), React, NestJS, FastAPI, PostgreSQL, Prisma ORM, Zod, Redis, Docker Compose, Tailwind CSS, Framer Motion, Three.js / WebGL, Matter.js, and synthesized Web Audio API.",
+    "weight": 1.0
+  },
+  {
+    "id": "kb-contact",
+    "title": "Contact, Collaboration & Links",
+    "category": "contact",
+    "artifactId": "artifact-contact",
+    "href": "/#lab",
+    "tags": ["contact", "hire", "email", "github", "ashutoshswain-dev", "ashu00ashu", "resume", "pdf", "collaborate", "work", "availability", "receipt"],
+    "content": "Reach Ashutosh Swain through the interactive Contact Receipt drawer (validated with Zod, saved to PostgreSQL Lead table with optional Resend email notification). Direct links: GitHub at github.com/ashutoshswain-dev and github.com/ASHU00ASHU, and downloadable resume at /resume.pdf.",
+    "weight": 1.05
+  },
+  {
+    "id": "kb-archive-malware",
+    "title": "Malware Detection & Analysis (ASHU00ASHU Archive)",
+    "category": "archive",
+    "artifactId": "artifact-archive",
+    "href": "/#archive",
+    "tags": ["malware", "detection", "security", "virustotal", "pefile", "random forest", "flask", "streamlit", "ml", "ashu00ashu"],
+    "content": "Malware Detection & Analysis (github.com/ASHU00ASHU/Malware-Detection-and-Analysis-by-Ashutosh) pairs VirusTotal static API threat intelligence with a Random Forest classifier trained on PE-header features (.exe/.dll) via pefile and Flask. The README reports 99% overall accuracy across 3,923 samples (99.13% avg train / 98.63% avg validation).",
+    "weight": 1.05
+  },
+  {
+    "id": "kb-archive-mnist",
+    "title": "MNIST CNN & ELM Forecasting Lab (ASHU00ASHU Archive)",
+    "category": "archive",
+    "artifactId": "artifact-archive",
+    "href": "/#archive",
+    "tags": ["mnist", "cnn", "keras", "tensorflow", "deep learning", "elm", "stock", "forecasting", "streamlit", "computer vision", "ashu00ashu"],
+    "content": "MNIST CNN & ELM Forecasting Lab (github.com/ASHU00ASHU/Deep-Learning-Prediction-Models-MNIST-CNN-Stock-Forecasting-) compares a 3-layer Conv2D CNN (98.85% test accuracy reported on MNIST), a ~105K-parameter feedforward network, and an Extreme Learning Machine AAPL stock forecasting notebook, paired with an interactive Streamlit demo.",
+    "weight": 1.05
+  },
+  {
+    "id": "kb-archive-weather",
+    "title": "Weather Project — Offline Android (ASHU00ASHU Archive)",
+    "category": "archive",
+    "artifactId": "artifact-archive",
+    "href": "/#archive",
+    "tags": ["weather", "android", "kotlin", "offline", "sensors", "barometer", "compass", "room", "sqlite", "navigation", "ashu00ashu"],
+    "content": "Weather Project (github.com/ASHU00ASHU/weather-project) is an offline-first Android utility built with Kotlin, Jetpack, SensorManager APIs, and Room SQLite for barometric weather forecasting, compass backtracking, beacons, and altitude/temperature readings without internet access.",
+    "weight": 1.0
+  }
+]
