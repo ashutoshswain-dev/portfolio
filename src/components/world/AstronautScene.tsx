@@ -753,23 +753,6 @@ function SpaceShuttleFlyby({
     clone.position.set(-center.x, -center.y, -center.z);
     clone.updateMatrixWorld(true);
 
-    // Freeze static skeleton bone updates once (scene.glb has 0 animations & 87 SkinnedMeshes)
-    // so mobile CPUs never recompute 87 bone matrices every frame.
-    const frozenSkeletons = new Set<THREE.Skeleton>();
-    clone.traverse((obj) => {
-      if (obj instanceof THREE.SkinnedMesh && obj.skeleton && !frozenSkeletons.has(obj.skeleton)) {
-        frozenSkeletons.add(obj.skeleton);
-        obj.skeleton.update();
-        obj.skeleton.bones.forEach((b) => {
-          b.matrixAutoUpdate = false;
-        });
-        obj.skeleton.update = () => {};
-      }
-      if (obj instanceof THREE.Bone) {
-        obj.matrixAutoUpdate = false;
-      }
-    });
-
     return { cleanedScene: clone, normScale: scale };
   }, [scene]);
 
