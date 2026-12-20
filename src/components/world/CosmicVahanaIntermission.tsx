@@ -6,7 +6,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import { ArrowDown } from "lucide-react";
@@ -15,45 +14,45 @@ import { studioAudio } from "@/lib/audio";
 const CELESTIAL_MARKERS = [
   {
     id: "surya",
-    label: "SURYA · SAPTA-ASHVA",
+    label: "Surya · Sapta-Ashva",
     detail: "Seven rays of the solar chariot.",
     x: "16%",
     y: "30%",
   },
   {
     id: "kartikeya",
-    label: "KARTIKEYA · MAYURA",
-    detail: "Celestial speed across the cosmos.",
+    label: "Kartikeya · Mayura",
+    detail: "Swiftness across the cosmos.",
     x: "76%",
     y: "28%",
   },
   {
     id: "vishnu",
-    label: "VISHNU · GARUDA",
+    label: "Vishnu · Garuda",
     detail: "Sovereign wings faster than thought.",
     x: "18%",
     y: "70%",
   },
   {
     id: "ganesha",
-    label: "GANESHA · MUSHIKA",
-    detail: "Unstoppable grace overtaking velocity itself.",
+    label: "Ganesha · Mushika",
+    detail: "Quiet grace overtaking speed itself.",
     x: "74%",
     y: "70%",
   },
 ] as const;
 
-const HUMBLED_QUIPS = [
-  "Note to self: stop bragging about sub-50ms API latency.",
-  "My radar gun just retired.",
-  "Suddenly 62 unit tests feel very small — yet still worth writing.",
+const HUMBLED_NOTES = [
+  "Note to self: stop mentioning sub-50ms API latency.",
+  "My benchmark script just closed its laptop.",
+  "Suddenly 62 unit tests feel very modest. Still worth writing.",
 ];
 
 const VAHANA_STOPS = [
-  { id: "01", label: "Beat 1: Surya Dev Chariot", progress: 0.165 },
-  { id: "02", label: "Beat 2: Celestial Vahana Race", progress: 0.42 },
-  { id: "03", label: "Beat 3: Starlight Explorer", progress: 0.635 },
-  { id: "04", label: "Beat 4: Humbled Reset", progress: 0.76 },
+  { id: "01", label: "Surya Dev chariot", progress: 0.165 },
+  { id: "02", label: "Celestial race", progress: 0.42 },
+  { id: "03", label: "Passages", progress: 0.635 },
+  { id: "04", label: "Reset", progress: 0.76 },
 ] as const;
 
 interface CosmicVahanaIntermissionProps {
@@ -70,23 +69,16 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
   const [logged, setLogged] = useState<string[]>([]);
   const [quipIdx, setQuipIdx] = useState<number | null>(null);
 
+  // Direct scrollYProgress — Lenis provides smooth inertia (no double-dampening)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
 
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 48,
-    damping: 20,
-    mass: 0.55,
-    restDelta: 0.0004,
-  });
-
-  useMotionValueEvent(smooth, "change", (v) => {
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
     const p = Math.max(0, Math.min(1, v));
     setPct(Math.round(p * 100));
 
-    // Audio-only cues; all visuals stay 100% scroll-scrubbed and reversible
     if (p > 0.13 && !passFired.current.surya) {
       passFired.current.surya = true;
       studioAudio.playCelestialPass();
@@ -109,58 +101,54 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
     }
   });
 
-  // Concentric Obsidian-to-Gold Iris-In (0.00-0.065) & Iris-Out (0.93-1.00)
-  const irisClip = useTransform(smooth, (v) => {
+  const irisClip = useTransform(scrollYProgress, (v) => {
     if (v < 0.065) {
       const t = Math.max(0, v) / 0.065;
       const eased = t * t * (3 - 2 * t);
-      const r = 4 + eased * 146;
-      return `circle(${r.toFixed(1)}% at 50% 50%)`;
+      return `circle(${(4 + eased * 146).toFixed(1)}% at 50% 50%)`;
     }
     if (v > 0.93) {
       const t = Math.min(1, (v - 0.93) / 0.07);
       const eased = t * t * (3 - 2 * t);
-      const r = Math.max(0, 150 - eased * 150);
-      return `circle(${r.toFixed(1)}% at 50% 50%)`;
+      return `circle(${Math.max(0, 150 - eased * 150).toFixed(1)}% at 50% 50%)`;
     }
     return "circle(150% at 50% 50%)";
   });
 
-  const ringScale = useTransform(smooth, [0, 0.065, 0.93, 1], [0.6, 1, 1, 0.28]);
+  const ringScale = useTransform(scrollYProgress, [0, 0.065, 0.93, 1], [0.62, 1, 1, 0.3]);
 
-  // 100% scroll-scrubbed, reversible slipstream shake during peak Vahana race pass
   const stageShakeX = useTransform(
-    smooth,
+    scrollYProgress,
     [0.37, 0.39, 0.41, 0.43, 0.45, 0.47],
-    [0, -7, 7, -5, 4, 0]
+    [0, -5, 5, -4, 3, 0]
   );
   const stageShakeY = useTransform(
-    smooth,
+    scrollYProgress,
     [0.37, 0.39, 0.41, 0.43, 0.45, 0.47],
-    [0, 4, -4, 3, -2, 0]
+    [0, 3, -3, 2, -1, 0]
   );
 
-    // Beat 1 (0.06-0.26): Surya Dev Solar Chariot surging right -> left (clamped tighter on mobile via CSS)
-  const beat1Opacity = useTransform(smooth, [0.06, 0.11, 0.22, 0.265], [0, 1, 1, 0]);
-  const suryaX = useTransform(smooth, [0.06, 0.26], ["48%", "-18%"]);
+  // Beat 1 (0.06-0.26): Surya Dev Solar Chariot
+  const beat1Opacity = useTransform(scrollYProgress, [0.06, 0.1, 0.22, 0.265], [0, 1, 1, 0]);
+  const suryaX = useTransform(scrollYProgress, [0.06, 0.26], ["46%", "-18%"]);
 
-  // Beat 2 (0.26-0.55): Layered Vahana Race + Astronaut Blown Backward
-  const beat2Opacity = useTransform(smooth, [0.255, 0.295, 0.525, 0.56], [0, 1, 1, 0]);
-  const kartikeyaX = useTransform(smooth, [0.26, 0.44], ["105%", "-110%"]);
-  const vishnuX = useTransform(smooth, [0.31, 0.49], ["110%", "-115%"]);
-  const ganeshaX = useTransform(smooth, [0.37, 0.55], ["115%", "-118%"]);
-  const blownX = useTransform(smooth, [0.31, 0.52], ["-6%", "-34%"]);
-  const blownRotate = useTransform(smooth, [0.31, 0.52], [0, -34]);
+  // Beat 2 (0.26-0.55): Layered Vahana passes + astronaut knocked back by slipstream
+  const beat2Opacity = useTransform(scrollYProgress, [0.255, 0.295, 0.525, 0.56], [0, 1, 1, 0]);
+  const kartikeyaX = useTransform(scrollYProgress, [0.26, 0.44], ["105%", "-110%"]);
+  const vishnuX = useTransform(scrollYProgress, [0.31, 0.49], ["110%", "-115%"]);
+  const ganeshaX = useTransform(scrollYProgress, [0.37, 0.55], ["115%", "-118%"]);
+  const blownX = useTransform(scrollYProgress, [0.31, 0.52], ["-6%", "-34%"]);
+  const blownRotate = useTransform(scrollYProgress, [0.31, 0.52], [0, -32]);
 
-  // Beat 3 (0.55-0.72): Disbelief & Starlight Explorer
-  const beat3Opacity = useTransform(smooth, [0.545, 0.585, 0.695, 0.725], [0, 1, 1, 0]);
+  // Beat 3 (0.55-0.72): Quiet pause & celestial markers
+  const beat3Opacity = useTransform(scrollYProgress, [0.545, 0.585, 0.695, 0.725], [0, 1, 1, 0]);
 
-  // Beat 4 (0.72-0.93): Humbled Fourth-Wall Reset — snappy contiguous non-overlapping flips (zero pale-grey card gap)
-  const beat4Opacity = useTransform(smooth, [0.715, 0.745, 0.915, 0.94], [0, 1, 1, 0]);
-  const placard1Opacity = useTransform(smooth, [0.72, 0.726, 0.782, 0.788], [0, 1, 1, 0]);
-  const placard2Opacity = useTransform(smooth, [0.79, 0.796, 0.854, 0.86], [0, 1, 1, 0]);
-  const placard3Opacity = useTransform(smooth, [0.862, 0.868, 0.922, 0.932], [0, 1, 1, 0]);
-  const railProgressScale = useTransform(smooth, [0.06, 0.93], [0, 1]);
+  // Beat 4 (0.72-0.93): Contiguous non-overlapping placards
+  const beat4Opacity = useTransform(scrollYProgress, [0.715, 0.745, 0.915, 0.94], [0, 1, 1, 0]);
+  const placard1Opacity = useTransform(scrollYProgress, [0.72, 0.726, 0.782, 0.788], [0, 1, 1, 0]);
+  const placard2Opacity = useTransform(scrollYProgress, [0.79, 0.796, 0.854, 0.86], [0, 1, 1, 0]);
+  const placard3Opacity = useTransform(scrollYProgress, [0.862, 0.868, 0.922, 0.932], [0, 1, 1, 0]);
+  const railProgressScale = useTransform(scrollYProgress, [0.06, 0.93], [0, 1]);
 
   const activeBeatIdx = pct < 26 ? 0 : pct < 55 ? 1 : pct < 72 ? 2 : 3;
   const isBeat3Active = pct >= 55 && pct <= 72;
@@ -173,10 +161,7 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
     const rect = el.getBoundingClientRect();
     const sectionTop = rect.top + window.scrollY;
     const travel = Math.max(1, el.offsetHeight - window.innerHeight);
-    window.scrollTo({
-      top: sectionTop + travel * progress,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: sectionTop + travel * progress, behavior: "smooth" });
   }, []);
 
   const handleMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
@@ -200,13 +185,13 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
     return (
       <section
         id="intermission"
-        className="bg-[#000000] text-[#F4F4F0] py-16 px-6 border-y border-[#E5C886]/25 text-center"
+        className="bg-[#0A0A0B] text-[#F4F2EC] py-16 px-6 border-y border-[#E5C886]/20 text-center"
       >
-        <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#E5C886]">
-          REEL 02-ALT // &ldquo;THE CELESTIAL RACE&rdquo;
+        <div className="font-serif italic text-lg text-[#E5C886]">
+          The Celestial Race
         </div>
-        <p className="mt-3 text-xl sm:text-2xl font-medium">
-          Humanity spent 60 years reaching orbit. Humbled — back to writing clean code.
+        <p className="mt-2 text-xl sm:text-2xl font-medium">
+          Sixty years to reach orbit. Humbled, back to writing clean tests.
         </p>
       </section>
     );
@@ -216,83 +201,74 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
     <section
       id="intermission"
       ref={sectionRef}
-      aria-label="Reel 02-ALT The Celestial Race"
-      className="relative w-full h-[680vh] md:h-[960vh] bg-[#F0F1FA]"
+      aria-label="The Celestial Race intermission"
+      className="relative w-full h-[520vh] md:h-[720vh] bg-[#F2F1EC]"
     >
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#F0F1FA]">
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#F2F1EC]">
         <motion.div
           style={{ clipPath: irisClip, x: stageShakeX, y: stageShakeY }}
           onPointerMove={handleMove}
           onPointerLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
-          className="relative h-full w-full bg-[#000000] text-[#F4F4F0] overflow-hidden select-none"
+          className="relative h-full w-full bg-[#0A0A0B] text-[#F4F2EC] overflow-hidden select-none"
         >
-          {/* Warm-gold concentric cinema rings scaled reversibly with iris */}
           <motion.div
             style={{ scale: ringScale }}
             className="pointer-events-none absolute inset-0 flex items-center justify-center"
           >
-            <div className="h-[1120px] w-[1120px] rounded-full border border-[#E5C886]/10" />
-            <div className="absolute h-[820px] w-[820px] rounded-full border border-[#E5C886]/14" />
-            <div className="absolute h-[540px] w-[540px] rounded-full border border-[#E8ECF5]/16" />
+            <div className="h-[1080px] w-[1080px] rounded-full border border-[#E5C886]/10" />
+            <div className="absolute h-[800px] w-[800px] rounded-full border border-[#E5C886]/14" />
+            <div className="absolute h-[520px] w-[520px] rounded-full border border-[#F4F2EC]/12" />
           </motion.div>
 
-          {/* Warm-gold starlight spotlight cursor */}
           {spotlight.active && (
             <div
               className="pointer-events-none absolute inset-0 z-10"
               style={{
-                background: `radial-gradient(circle 165px at ${spotlight.x}% ${spotlight.y}%, rgba(229,200,134,0.16), transparent 72%)`,
+                background: `radial-gradient(circle 165px at ${spotlight.x}% ${spotlight.y}%, rgba(229,200,134,0.12), transparent 72%)`,
               }}
             />
           )}
 
-          {/* Projection Frame (clears fixed TopBar cleanly) */}
-          <div className="pointer-events-none absolute inset-x-4 sm:inset-x-7 top-20 bottom-4 sm:bottom-6 rounded-[20px] border border-[#E5C886]/20">
-            <span className="absolute -top-2.5 left-4 bg-[#000000] px-2 font-mono text-[9px] uppercase tracking-[0.22em] text-[#E5C886]">
-              REEL 02-ALT // &ldquo;THE CELESTIAL RACE&rdquo;
+          {/* Minimal quiet title */}
+          <div className="pointer-events-none absolute inset-x-5 sm:inset-x-10 top-20 flex items-center justify-between">
+            <span className="font-serif italic text-sm text-[#E5C886]/90">
+              The Celestial Race
             </span>
-            <span className="hidden sm:inline absolute -top-2.5 right-4 bg-[#000000] px-2 font-mono text-[9px] uppercase tracking-[0.22em] text-[#E8ECF5]">
-              CELESTIAL PASSAGES LOGGED: {logged.length} / 4
-            </span>
-            <span className="absolute -bottom-2.5 left-4 bg-[#000000] px-2 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8E93A2] tabular-nums">
-              REEL {String(pct).padStart(3, "0")}%
+            <span className="hidden sm:inline font-mono text-[10px] text-[#9A9891] tabular-nums">
+              {String(pct).padStart(3, "0")}%
             </span>
           </div>
 
-          {/* Golden Stardust Speed Wake */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-35">
-            {[18, 32, 46, 61, 74, 86].map((topPct) => (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-25">
+            {[22, 42, 62, 80].map((topPct) => (
               <div
                 key={topPct}
                 style={{ top: `${topPct}%` }}
-                className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-[#E5C886]/65 to-transparent"
+                className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-[#E5C886]/60 to-transparent"
               />
             ))}
           </div>
 
-          {/* ==================== BEAT 1 (0.06–0.26): Surya Dev Solar Chariot ==================== */}
+          {/* ==================== BEAT 1: Surya Dev ==================== */}
           <motion.div
             style={{ opacity: beat1Opacity }}
             className="pointer-events-none absolute inset-0 z-20 flex flex-col sm:flex-row items-center justify-center sm:justify-between px-6 sm:px-14 pb-24 sm:pb-0"
           >
-            {/* Proud Astronaut + Telemetry Scanner */}
-            <div className="relative z-20 flex flex-col items-center sm:items-start gap-2 max-w-[240px]">
+            <div className="relative z-20 flex flex-col items-center sm:items-start gap-2.5 max-w-[220px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/astronaut-cutout.png"
-                alt="Ashu astronaut checking telemetry"
-                className="h-[190px] sm:h-[300px] w-auto"
+                alt="Astronaut checking speed reading"
+                className="cutout-grounded h-[185px] sm:h-[290px] w-auto"
                 draggable={false}
               />
-              <div className="rounded-[10px] border border-[#E5C886]/45 bg-[#0D0E12]/90 px-3 py-2 font-mono text-[9px] sm:text-[10px]">
-                <div className="text-[#E8ECF5]">VELOCITY: MACH 25</div>
-                <div className="text-[#E5C886]">
-                  {pct > 15 ? "ERROR: RELATIVITY EXCEEDED" : "PEAK HUMAN ENGINEERING"}
-                </div>
+              <div className="rounded-[10px] border border-[#E5C886]/40 bg-[#121214]/90 px-3 py-1.5 font-mono text-[10px]">
+                <span className="text-[#E5C886]">
+                  {pct > 15 ? "Outpaced." : "Mach 25"}
+                </span>
               </div>
             </div>
 
-            {/* Surya Dev Seven-Horse Chariot */}
             <motion.div
               style={{
                 x: suryaX,
@@ -311,12 +287,11 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             </motion.div>
           </motion.div>
 
-          {/* ==================== BEAT 2 (0.26–0.55): Full-Throttle Vahana Race ==================== */}
+          {/* ==================== BEAT 2: Vahana Race ==================== */}
           <motion.div
             style={{ opacity: beat2Opacity }}
             className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
           >
-            {/* Mid-back: Lord Kartikeya on Mayura */}
             <motion.div
               style={{ x: kartikeyaX }}
               className="absolute top-[14%] right-0 w-[310px] sm:w-[490px] z-10 opacity-95"
@@ -330,7 +305,6 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
               />
             </motion.div>
 
-            {/* Hero mid: Lord Vishnu on Garuda */}
             <motion.div
               style={{ x: vishnuX }}
               className="absolute top-[28%] right-0 w-[350px] sm:w-[580px] z-20"
@@ -344,7 +318,6 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
               />
             </motion.div>
 
-            {/* Foreground crest: Lord Ganesha on leaping armored Mushika */}
             <motion.div
               style={{ x: ganeshaX }}
               className="absolute bottom-[14%] sm:bottom-[10%] right-0 w-[340px] sm:w-[560px] z-30"
@@ -358,7 +331,6 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
               />
             </motion.div>
 
-            {/* Comic Payoff: Astronaut Blown Backward in Slipstream */}
             <motion.div
               style={{ x: blownX, rotate: blownRotate }}
               className="absolute left-[6%] sm:left-[12%] bottom-[18%] sm:bottom-[16%] z-40"
@@ -366,14 +338,14 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/astronaut-blown-cutout.png"
-                alt="Astronaut blown backward by celestial slipstream"
-                className="h-[195px] sm:h-[310px] w-auto"
+                alt="Astronaut swept backward by slipstream"
+                className="cutout-grounded h-[195px] sm:h-[300px] w-auto"
                 draggable={false}
               />
             </motion.div>
           </motion.div>
 
-          {/* ==================== BEAT 3 (0.55–0.72): Disbelief & Starlight Markers ==================== */}
+          {/* ==================== BEAT 3: Quiet pause & markers ==================== */}
           <motion.div
             style={{ opacity: beat3Opacity }}
             className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-6 ${
@@ -393,17 +365,17 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
                     }
                   }}
                   style={{ left: m.x, top: m.y }}
-                  className={`hidden md:block absolute -translate-x-1/2 -translate-y-1/2 rounded-[12px] border px-3 py-2 text-left max-w-[205px] transition-all cursor-pointer ${
+                  className={`hidden md:block absolute -translate-x-1/2 -translate-y-1/2 rounded-[10px] border px-3 py-2 text-left max-w-[205px] transition-all cursor-pointer ${
                     found
-                      ? "border-[#E5C886]/65 bg-[#0D0E12]/95 opacity-100"
-                      : "border-white/15 bg-[#0D0E12]/50 opacity-30 hover:opacity-85"
+                      ? "border-[#E5C886]/55 bg-[#121214]/95 opacity-100"
+                      : "border-[#F4F2EC]/14 bg-[#121214]/45 opacity-30 hover:opacity-80"
                   }`}
                 >
-                  <div className="font-mono text-[9px] font-semibold tracking-wider text-[#E5C886]">
-                    {found ? `✦ ${m.label}` : "+ ?"}
+                  <div className="font-sans text-[11px] font-medium text-[#E5C886]">
+                    {found ? m.label : "·"}
                   </div>
                   {found && (
-                    <div className="mt-0.5 text-[10px] text-[#E8ECF5]/80">
+                    <div className="mt-0.5 text-[10px] text-[#F4F2EC]/78">
                       {m.detail}
                     </div>
                   )}
@@ -415,20 +387,17 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/astronaut-cutout.png"
-                alt="Astronaut stunned in disbelief"
-                className="h-[220px] sm:h-[290px] w-auto"
+                alt="Astronaut recovering in silence"
+                className="cutout-grounded h-[215px] sm:h-[285px] w-auto"
                 draggable={false}
               />
-              <div className="rounded-full border border-[#E5C886]/50 bg-[#0D0E12]/90 px-4 py-1.5 font-mono text-[10px] sm:text-xs tracking-[0.16em] text-[#E5C886]">
-                TELEMETRY: BEYOND PHYSICS // RACE STATUS: LAPPED
+              <div className="rounded-full border border-[#E5C886]/40 bg-[#121214]/90 px-4 py-1.5 font-sans text-xs text-[#E5C886]">
+                Back to perspective.
               </div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E93A2]">
-                Sweep cursor or click markers to log all 4 celestial passages
-              </p>
             </div>
           </motion.div>
 
-          {/* ==================== BEAT 4 (0.72–0.93): Humbled Fourth-Wall Reset ==================== */}
+          {/* ==================== BEAT 4: Humility placards ==================== */}
           <motion.div
             style={{ opacity: beat4Opacity }}
             className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-6 pb-16 ${
@@ -439,58 +408,55 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
               type="button"
               onClick={() => {
                 studioAudio.playAwedChime();
-                setQuipIdx((i) => (i === null ? 0 : (i + 1) % HUMBLED_QUIPS.length));
+                setQuipIdx((i) => (i === null ? 0 : (i + 1) % HUMBLED_NOTES.length));
               }}
               className="group relative flex flex-col items-center cursor-pointer focus:outline-none"
-              title="Click Ashu"
             >
               {quipIdx !== null && (
-                <div className="mb-3 max-w-xs rounded-[12px] border border-[#E5C886]/60 bg-[#0D0E12] px-4 py-2 text-xs text-[#E8ECF5] shadow-xl">
-                  &ldquo;{HUMBLED_QUIPS[quipIdx]}&rdquo;
+                <div className="mb-3 max-w-xs rounded-[10px] border border-[#E5C886]/50 bg-[#121214] px-4 py-2 text-xs text-[#F4F2EC] shadow-xl">
+                  &ldquo;{HUMBLED_NOTES[quipIdx]}&rdquo;
                 </div>
               )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/astronaut-cutout.png"
-                alt="Humbled astronaut"
-                className="h-[210px] sm:h-[300px] w-auto group-hover:scale-105 transition-transform"
+                alt="Astronaut"
+                className="cutout-grounded h-[205px] sm:h-[290px] w-auto group-hover:scale-[1.03] transition-transform"
                 draggable={false}
               />
             </button>
 
             <div className="pointer-events-none mt-4 flex flex-col items-center">
-              <div className="h-4 w-2 bg-[#E5C886]/70 -mb-1" />
-              <div className="relative grid rounded-[10px] border-2 border-[#E5C886] bg-[#F4F4F0] px-5 sm:px-7 py-3 text-center text-[#000000] shadow-2xl w-[90vw] max-w-xl min-h-[58px] items-center">
+              <div className="relative grid rounded-[10px] border border-[#E5C886] bg-[#F2F1EC] px-5 sm:px-7 py-3 text-center text-[#141413] shadow-2xl w-[90vw] max-w-xl min-h-[54px] items-center">
                 <motion.div
                   style={{ opacity: placard1Opacity }}
-                  className="col-start-1 row-start-1 font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-[#000000]"
+                  className="col-start-1 row-start-1 font-sans text-xs sm:text-sm font-medium text-[#141413]"
                 >
-                  HUMANITY SPENT 60 YEARS REACHING ORBIT.
+                  Sixty years of rocketry to reach orbit.
                 </motion.div>
                 <motion.div
                   style={{ opacity: placard2Opacity }}
-                  className="col-start-1 row-start-1 font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-[#000000]"
+                  className="col-start-1 row-start-1 font-sans text-xs sm:text-sm font-medium text-[#141413]"
                 >
-                  I JUST GOT LAPPED BY FOUR CELESTIAL VAHANAS BEFORE MY BUILD FINISHED.
+                  Lapped before the Next.js build even finished.
                 </motion.div>
                 <motion.div
                   style={{ opacity: placard3Opacity }}
-                  className="col-start-1 row-start-1 font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-[#000000]"
+                  className="col-start-1 row-start-1 font-sans text-xs sm:text-sm font-medium text-[#141413]"
                 >
-                  HUMBLED. BACK TO WRITING CLEAN{" "}
-                  <span className="whitespace-nowrap">CODE. ↓</span>
+                  Humbled. Back to writing clean <span className="whitespace-nowrap">tests. ↓</span>
                 </motion.div>
               </div>
-              <div className="mt-2 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8E93A2]">
-                Click astronaut for humbled engineer notes
+              <div className="mt-2 font-sans text-[10px] text-[#9A9891]">
+                Tap figure for a note
               </div>
             </div>
           </motion.div>
 
-          {/* 4-Beat Progress Scrubber */}
+          {/* Quiet 4-beat scrubber */}
           <nav
-            aria-label="Celestial race beat scrubber"
-            className="absolute bottom-7 left-5 sm:bottom-8 sm:left-10 lg:left-1/2 lg:-translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#E5C886]/30 bg-black/75 px-3 py-1.5 backdrop-blur-md"
+            aria-label="Celestial race beats"
+            className="absolute bottom-7 left-5 sm:bottom-8 sm:left-10 lg:left-1/2 lg:-translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full border border-[#E5C886]/25 bg-[#0A0A0B]/70 px-3 py-1.5 backdrop-blur-md"
           >
             {VAHANA_STOPS.map((stop, idx) => {
               const active = idx === activeBeatIdx;
@@ -500,22 +466,15 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
                   type="button"
                   aria-label={stop.label}
                   onClick={() => jumpToBeat(stop.progress)}
-                  className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[9px] tracking-[0.16em] transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#E5C886] text-[#000000] font-bold"
-                      : "text-[#8E93A2] hover:text-[#E5C886]"
+                  className={`inline-flex items-center rounded-full px-1.5 py-0.5 font-mono text-[9px] transition-colors cursor-pointer ${
+                    active ? "bg-[#E5C886] text-[#141413] font-medium" : "text-[#9A9891] hover:text-[#E5C886]"
                   }`}
                 >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      active ? "bg-[#000000]" : "bg-[#E5C886]/40"
-                    }`}
-                  />
-                  <span>{stop.id}</span>
+                  {stop.id}
                 </button>
               );
             })}
-            <div className="hidden lg:block relative ml-1 h-px w-12 bg-[#E5C886]/25 overflow-hidden">
+            <div className="hidden lg:block relative ml-1 h-px w-10 bg-[#E5C886]/20 overflow-hidden">
               <motion.div
                 style={{ scaleX: railProgressScale, transformOrigin: "left" }}
                 className="h-full w-full bg-[#E5C886]"
@@ -523,7 +482,6 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             </div>
           </nav>
 
-          {/* Skip Intermission Pill */}
           <div className="absolute bottom-6 right-5 sm:bottom-8 sm:right-10 z-30">
             <button
               type="button"
@@ -531,9 +489,9 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
                 studioAudio.playClick();
                 onSkip();
               }}
-              className="mono-pill-dark inline-flex items-center gap-1.5 rounded-full border border-[#E5C886]/45 bg-black/80 px-4 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#F4F4F0] backdrop-blur-md cursor-pointer"
+              className="mono-pill-dark min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[#E5C886]/38 bg-[#0A0A0B]/75 px-4 font-sans text-xs font-medium text-[#F4F2EC] backdrop-blur-md cursor-pointer"
             >
-              Skip <span className="hidden sm:inline">Intermission</span> <ArrowDown className="h-3 w-3" />
+              Skip <ArrowDown className="h-3.5 w-3.5" />
             </button>
           </div>
         </motion.div>

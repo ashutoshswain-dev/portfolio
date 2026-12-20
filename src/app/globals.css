@@ -1,31 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --void: #000000;
-  --void-surface: #0d0e12;
-  --void-card: #101217;
-  --void-line: rgba(255, 255, 255, 0.12);
-  --void-muted: #8e93a2;
+  --void: #0a0a0b;
+  --void-surface: #121214;
+  --void-card: #161619;
+  --void-line: rgba(244, 242, 236, 0.12);
+  --void-muted: #9a9891;
 
-  --alabaster: #f0f1fa;
-  --alabaster-card: #ffffff;
-  --alabaster-line: rgba(0, 0, 0, 0.1);
-  --alabaster-muted: #5a5f6e;
+  --paper: #f2f1ec;
+  --paper-card: #faf9f5;
+  --paper-line: rgba(20, 20, 19, 0.11);
+  --paper-muted: #5b5954;
 
-  --ink: #0a0a0b;
-  --platinum: #e8ecf5;
-  --warm-ignition: #fff4e0;
+  --ink: #141413;
+  --ivory: #f4f2ec;
+  --warm-accent: #e5c886;
 }
 
 @theme inline {
   --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html,
 body {
   background-color: var(--void);
-  color: #ffffff;
+  color: var(--ivory);
   color-scheme: dark;
   min-height: 100%;
   overflow-x: clip;
@@ -34,21 +35,38 @@ body {
 
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.24) #000000;
+  scrollbar-color: rgba(244, 242, 236, 0.22) #0a0a0b;
 }
 html::-webkit-scrollbar {
   width: 8px;
 }
 html::-webkit-scrollbar-track {
-  background: #000000;
+  background: #0a0a0b;
 }
 html::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.24);
+  background-color: rgba(244, 242, 236, 0.22);
   border-radius: 999px;
-  border: 2px solid #000000;
+  border: 2px solid #0a0a0b;
 }
 html::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.42);
+  background-color: rgba(244, 242, 236, 0.38);
+}
+
+/* Subtle non-animated film/paper grain overlay */
+.editorial-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* Gentle contrast/saturation harmonization so cutouts sit inside warm lighting */
+.cutout-grounded {
+  filter: contrast(1.03) saturate(0.92) drop-shadow(0 18px 28px rgba(0, 0, 0, 0.44));
 }
 
 /* Crisp monochrome keyboard focus rings */
@@ -57,57 +75,57 @@ html::-webkit-scrollbar-thumb:hover {
   outline-offset: 3px;
 }
 
-/* Lusion-grade monochrome pill button with smooth inversion */
+/* Quiet editorial pill inversions */
 .mono-pill-dark {
-  transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mono-pill-dark:hover {
-  background-color: #ffffff;
-  color: #000000;
-  border-color: #ffffff;
+  background-color: var(--ivory);
+  color: var(--ink);
+  border-color: var(--ivory);
 }
 
 .mono-pill-light {
-  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.04);
-  transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 4px 10px rgba(20, 20, 19, 0.04);
+  transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mono-pill-light:hover {
-  background-color: #0a0a0b;
-  color: #ffffff;
-  border-color: #0a0a0b;
+  background-color: var(--ink);
+  color: var(--ivory);
+  border-color: var(--ink);
 }
 
 .lab-dot-grid {
   background-color: var(--void);
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    radial-gradient(rgba(244, 242, 236, 0.085) 1px, transparent 1px),
+    linear-gradient(to right, rgba(244, 242, 236, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.035) 1px, transparent 1px);
   background-size: 28px 28px, 112px 112px, 112px 112px;
 }
 
 .xray-blueprint-grid {
-  background-color: #08090c;
+  background-color: #0e0e10;
   background-image:
-    linear-gradient(to right, rgba(232, 236, 245, 0.2) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(232, 236, 245, 0.2) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(244, 242, 236, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.18) 1px, transparent 1px),
+    linear-gradient(to right, rgba(244, 242, 236, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.045) 1px, transparent 1px);
   background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
 }
 
 .receipt-perforation {
-  background-image: radial-gradient(circle at 8px 0, transparent 5px, #f0f1fa 5.5px);
+  background-image: radial-gradient(circle at 8px 0, transparent 5px, #f2f1ec 5.5px);
   background-size: 16px 12px;
 }
 
 .dark-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  scrollbar-color: rgba(244, 242, 236, 0.22) transparent;
 }
 .dark-scroll::-webkit-scrollbar {
   width: 5px;
@@ -116,7 +134,7 @@ html::-webkit-scrollbar-thumb:hover {
   background: transparent;
 }
 .dark-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(244, 242, 236, 0.22);
   border-radius: 999px;
 }
 
@@ -132,7 +150,7 @@ html::-webkit-scrollbar-thumb:hover {
 .craft-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 34s linear infinite;
+  animation: marquee-scroll 40s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

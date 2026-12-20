@@ -11,9 +11,9 @@ interface RecruiterModeProps {
 
 export function RecruiterMode({ onOpenContact, onExitPlainMode }: RecruiterModeProps) {
   return (
-    <div className="min-h-screen bg-[#F0F1FA] text-[#0A0A0B] pt-24 pb-16">
+    <div className="min-h-screen bg-[#F2F1EC] text-[#141413] pt-24 pb-16">
       <main className="mx-auto max-w-5xl px-5 sm:px-8 space-y-12">
-        <section className="rounded-[20px] border border-black/10 bg-[#FFFFFF] p-7 md:p-10 shadow-[0_6px_10px_rgba(0,0,0,0.04)]">
+        <section className="rounded-[18px] border border-[#141413]/10 bg-[#FAF9F5] p-7 md:p-10 shadow-[0_4px_10px_rgba(20,20,19,0.03)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#5A5F6E]">
               <MapPin className="h-3.5 w-3.5" /> {OWNER.location} · {OWNER.timezone}
@@ -23,7 +23,7 @@ export function RecruiterMode({ onOpenContact, onExitPlainMode }: RecruiterModeP
               onClick={onExitPlainMode}
               className="mono-pill-light rounded-full border border-black/16 px-4 py-1.5 font-mono text-[11px] cursor-pointer"
             >
-              Return to 3D Story →
+              Return to full site →
             </button>
           </div>
 

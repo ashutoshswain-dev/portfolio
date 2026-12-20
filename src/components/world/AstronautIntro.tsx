@@ -7,7 +7,6 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import { ArrowDown } from "lucide-react";
@@ -16,7 +15,7 @@ import { studioAudio } from "@/lib/audio";
 
 const AstronautScene = dynamic(() => import("./AstronautScene"), {
   ssr: false,
-  loading: () => <div className="h-full w-full bg-[#000000]" />,
+  loading: () => <div className="h-full w-full bg-[#0A0A0B]" />,
 });
 
 interface AstronautIntroProps {
@@ -41,8 +40,6 @@ export function AstronautIntro({
 
   const [inView, setInView] = useState(true);
   const [holding, setHolding] = useState(false);
-  const [altKm, setAltKm] = useState(0);
-  const [pct, setPct] = useState(0);
   const [webglSupported, setWebglSupported] = useState(true);
 
   useEffect(() => {
@@ -77,22 +74,15 @@ export function AstronautIntro({
     if (prefersReducedMotion) onReady();
   }, [prefersReducedMotion, onReady]);
 
+  // Direct scrollYProgress (Lenis already applies smooth inertia — no double-dampening!)
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ["start start", "end end"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 26,
-    restDelta: 0.0004,
-  });
-
-  useMotionValueEvent(smoothProgress, "change", (latest) => {
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
     const p = Math.max(0, Math.min(1, latest));
     progressRef.current = p;
-    setPct(Math.round(p * 100));
-    setAltKm(p < 0.14 ? 0 : Math.min(100, Math.round(((p - 0.14) / 0.28) * 1000) / 10));
 
     if (p > 0.07 && !lockMarks.current.s2) {
       lockMarks.current.s2 = true;
@@ -108,7 +98,6 @@ export function AstronautIntro({
       lockMarks.current.s3 = false;
     }
 
-    // Doppler whoosh right at closest overhead pass (t ≈ 0.46 -> p ≈ 0.447)
     if (p > 0.44 && !lockMarks.current.flyby) {
       lockMarks.current.flyby = true;
       studioAudio.playShuttleFlyby();
@@ -124,13 +113,14 @@ export function AstronautIntro({
     }
   });
 
-  // Story beats (820vh)
-  const beat0Opacity = useTransform(smoothProgress, [0, 0.08, 0.13], [1, 1, 0]);
-  const beat1Opacity = useTransform(smoothProgress, [0.14, 0.19, 0.25, 0.3], [0, 1, 1, 0]);
-  const beat2Opacity = useTransform(smoothProgress, [0.27, 0.31, 0.34, 0.365], [0, 1, 1, 0]);
-  const beatFlybyOpacity = useTransform(smoothProgress, [0.355, 0.39, 0.525, 0.56], [0, 1, 1, 0]);
-  const beat3Opacity = useTransform(smoothProgress, [0.57, 0.62, 0.81, 0.87], [0, 1, 1, 0]);
-  const flashOpacity = useTransform(smoothProgress, [0.89, 0.99], [0, 1]);
+  // Clean story beats synced directly to scroll position
+  const beat0Opacity = useTransform(scrollYProgress, [0, 0.085, 0.13], [1, 1, 0]);
+  const beat1Opacity = useTransform(scrollYProgress, [0.145, 0.19, 0.25, 0.295], [0, 1, 1, 0]);
+  const beat2Opacity = useTransform(scrollYProgress, [0.275, 0.31, 0.34, 0.365], [0, 1, 1, 0]);
+  const beatFlybyOpacity = useTransform(scrollYProgress, [0.36, 0.4, 0.52, 0.555], [0, 1, 1, 0]);
+  const beat3Opacity = useTransform(scrollYProgress, [0.58, 0.63, 0.81, 0.87], [0, 1, 1, 0]);
+  // Soft warm luminance handoff into archival paper (#F2F1EC)
+  const flashOpacity = useTransform(scrollYProgress, [0.87, 0.99], [0, 1]);
 
   const startSlowTime = useCallback((e: React.PointerEvent) => {
     holdingRef.current = true;
@@ -157,17 +147,17 @@ export function AstronautIntro({
 
   if (prefersReducedMotion || !webglSupported) {
     return (
-      <section className="relative w-full bg-[#000000] text-[#FFFFFF] pt-28 pb-16 px-6 sm:px-10">
+      <section className="relative w-full bg-[#0A0A0B] text-[#F4F2EC] pt-28 pb-16 px-6 sm:px-10">
         <div className="mx-auto max-w-6xl flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <div className="font-mono text-[11px] tracking-[0.22em] text-[#8E93A2] uppercase">
-              PROLOGUE // {OWNER.coordinates} · {OWNER.location}
+            <div className="font-sans text-xs text-[#9A9891]">
+              {OWNER.location}
             </div>
-            <h1 className="mt-3 text-4xl sm:text-6xl font-semibold tracking-tight leading-[0.96]">
-              Great systems aren&apos;t magic.
+            <h1 className="mt-3 text-4xl sm:text-6xl font-medium tracking-[-0.035em] leading-[0.98]">
+              Built a <span className="font-serif italic font-normal">piece</span> at a time.
             </h1>
-            <p className="mt-3 max-w-xl text-base text-[#8E93A2]">
-              I&apos;m {OWNER.name} — engineering full-stack platforms &amp; retrieval AI from Bhubaneswar.
+            <p className="mt-3 max-w-lg text-base text-[#9A9891]">
+              {OWNER.name}. Full-stack and retrieval systems, from Bhubaneswar.
             </p>
           </div>
           <button
@@ -176,9 +166,9 @@ export function AstronautIntro({
               studioAudio.playClick();
               onSkipToWork();
             }}
-            className="mono-pill-dark inline-flex shrink-0 items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-white cursor-pointer"
+            className="mono-pill-dark inline-flex shrink-0 items-center gap-2 rounded-full border border-[#F4F2EC]/26 px-5 py-2.5 font-sans text-xs font-medium text-[#F4F2EC] cursor-pointer"
           >
-            Enter Work <ArrowDown className="h-3.5 w-3.5" />
+            Selected work <ArrowDown className="h-3.5 w-3.5" />
           </button>
         </div>
       </section>
@@ -188,11 +178,11 @@ export function AstronautIntro({
   return (
     <section
       ref={runwayRef}
-      aria-label="Rocket assembly, launch, and deep-space orbit introduction"
-      className="relative w-full h-[820vh] bg-[#000000] text-[#FFFFFF]"
+      aria-label="Opening launch and orbit sequence"
+      className="relative w-full h-[820vh] bg-[#0A0A0B] text-[#F4F2EC]"
     >
       <div
-        className="sticky top-0 h-screen w-full overflow-hidden bg-[#000000] select-none cursor-grab active:cursor-grabbing"
+        className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#0A0A0B] select-none cursor-grab active:cursor-grabbing"
         onPointerDown={startSlowTime}
         onPointerMove={handlePointerMove}
         onPointerUp={stopSlowTime}
@@ -209,124 +199,83 @@ export function AstronautIntro({
           />
         </div>
 
-        {/* Monochrome Telemetry Rail */}
-        <div className="pointer-events-none absolute inset-x-5 sm:inset-x-10 top-20 flex items-center justify-between font-mono text-[10px] tracking-[0.22em] text-[#8E93A2]">
-          <span className="inline-flex items-center gap-2">
-            <span className="text-[#FFFFFF]">+</span>
-            <span>
-              {pct < 13
-                ? "STAGE 01–03 // ASSEMBLY"
-                : pct < 35
-                ? `ALT ${altKm.toFixed(1)} KM`
-                : pct < 56
-                ? "ORBITAL FLYBY // SHUTTLE"
-                : "ORBIT // 0.00 G"}
-            </span>
-          </span>
-          <span className="tabular-nums">{String(pct).padStart(3, "0")}% +</span>
-        </div>
-
-        {/* Beat 0: Prologue Assembly (0-15%) */}
+        {/* Beat 0: Ground assembly (quiet, zero HUD spam) */}
         <motion.div
           style={{ opacity: beat0Opacity }}
           className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 sm:px-12 pt-28 sm:pt-32 pb-6 sm:pb-10"
         >
-          <div className="max-w-xs sm:max-w-sm lg:max-w-lg rounded-[16px] sm:rounded-none bg-black/55 sm:bg-transparent backdrop-blur-[2px] sm:backdrop-blur-none p-3 sm:p-0 border border-white/10 sm:border-0">
-            <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#8E93A2]">
-              PROLOGUE // ASSEMBLY · {OWNER.coordinates}
-            </div>
-            <h1 className="mt-2 sm:mt-2.5 text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.04em] leading-[0.98] text-[#FFFFFF]">
-              Great systems aren&apos;t magic. They&apos;re assembled piece by piece.
+          <div className="max-w-xs sm:max-w-sm lg:max-w-lg rounded-[14px] sm:rounded-none bg-[#0A0A0B]/60 sm:bg-transparent backdrop-blur-[2px] sm:backdrop-blur-none p-3.5 sm:p-0 border border-[#F4F2EC]/10 sm:border-0">
+            <p className="font-sans text-xs text-[#9A9891]">
+              {OWNER.location}
+            </p>
+            <h1 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.04em] leading-[0.98] text-[#F4F2EC]">
+              Built a <span className="font-serif italic font-normal">piece</span> at a time.
             </h1>
-            <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm text-[#E8ECF5]/80">
-              I&apos;m {OWNER.name} — engineering full-stack platforms &amp; retrieval AI from Bhubaneswar.
+            <p className="mt-3 text-xs sm:text-sm text-[#F4F2EC]/78">
+              {OWNER.name}. Full-stack and retrieval systems.
             </p>
           </div>
-          <div className="pl-0 sm:pl-2 pr-32 sm:pr-44 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#FFFFFF]/90">
-            <span className="inline-flex items-center gap-2 rounded-full bg-black/65 sm:bg-transparent border border-white/15 sm:border-0 px-3 py-1.5 sm:p-0 backdrop-blur-sm sm:backdrop-blur-none">
-              <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
-              SCROLL TO ASSEMBLE
-              <span className="hidden sm:inline">&amp; LAUNCH</span>
+          <div className="pl-0 sm:pl-1 pr-32 sm:pr-44 font-sans text-xs text-[#F4F2EC]/80">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0B]/65 sm:bg-transparent border border-[#F4F2EC]/14 sm:border-0 px-3 py-1.5 sm:p-0">
+              <ArrowDown className="h-3.5 w-3.5" />
+              Scroll to launch
             </span>
           </div>
         </motion.div>
 
-        {/* Beat 1: Act I Ignition (15-34%) */}
+        {/* Beat 1: Liftoff */}
         <motion.div
           style={{ opacity: beat1Opacity }}
-          className="pointer-events-none absolute left-6 sm:left-12 bottom-24 max-w-md sm:max-w-lg"
+          className="pointer-events-none absolute left-6 sm:left-12 bottom-20 max-w-sm sm:max-w-md"
         >
-          <div className="rounded-[16px] bg-black/55 backdrop-blur-[2px] p-4 border border-white/10 space-y-1.5">
-            <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#FFF4E0]">
-              ACT I // IGNITION
-            </div>
-            <h2 className="text-xl sm:text-3xl font-medium tracking-[-0.02em] leading-[1.12]">
-              Built for real load, not demos.
-            </h2>
-            <p className="text-xs sm:text-sm text-[#8E93A2]">
-              Commercial GST billing, hybrid retrieval AI, and real-time client ops.
-            </p>
-          </div>
+          <h2 className="text-2xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.08] text-[#F4F2EC]">
+            Under real load.
+          </h2>
+          <p className="mt-1.5 text-xs sm:text-sm text-[#9A9891]">
+            Billing ledgers, cited retrieval, and client ops.
+          </p>
         </motion.div>
 
-        {/* Beat 2: Orbital Insertion / Earth Curving Below (30-48%) */}
+        {/* Beat 2: Past Earth */}
         <motion.div
           style={{ opacity: beat2Opacity }}
-          className="pointer-events-none absolute left-6 sm:left-12 bottom-24 max-w-md sm:max-w-lg"
+          className="pointer-events-none absolute left-6 sm:left-12 bottom-20 max-w-sm"
         >
-          <div className="rounded-[16px] bg-black/55 backdrop-blur-[2px] p-4 border border-white/10 space-y-1.5">
-            <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E8ECF5]">
-              ACT II // ORBITAL INSERTION
-            </div>
-            <h2 className="text-xl sm:text-3xl font-medium tracking-[-0.02em] leading-[1.12]">
-              When the architecture is right, complexity goes weightless.
-            </h2>
-          </div>
+          <h2 className="text-2xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.08] text-[#F4F2EC]">
+            Past the noise.
+          </h2>
         </motion.div>
 
-        {/* Beat 2.5: Act I.5 Space Shuttle Close-Up Fly-Past (36-53%) */}
+        {/* Beat 2.5: Space Shuttle flyby (minimal title only — let the model speak) */}
         <motion.div
           style={{ opacity: beatFlybyOpacity }}
-          className="pointer-events-none absolute left-6 sm:left-12 bottom-24 max-w-md sm:max-w-lg"
+          className="pointer-events-none absolute left-6 sm:left-12 bottom-20"
         >
-          <div className="rounded-[16px] bg-black/55 backdrop-blur-[2px] p-4 border border-white/10 space-y-1.5">
-            <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E8ECF5]">
-              ACT I.5 // ORBITAL RENDEZVOUS
-            </div>
-            <h2 className="text-xl sm:text-3xl font-medium tracking-[-0.02em] leading-[1.12]">
-              Entering deep orbit.
-            </h2>
-            <p className="text-xs sm:text-sm text-[#8E93A2]">
-              Heavy lift complete — handing off to weightless flight.
-            </p>
-          </div>
+          <h2 className="font-serif italic text-3xl sm:text-5xl text-[#F4F2EC]/90">
+            Discovery.
+          </h2>
         </motion.div>
 
-        {/* Beat 3: Deep Orbit (54-86%) */}
+        {/* Beat 3: Deep orbit */}
         <motion.div
           style={{ opacity: beat3Opacity }}
-          className="pointer-events-none absolute left-6 sm:left-12 bottom-24 max-w-md sm:max-w-lg"
+          className="pointer-events-none absolute left-6 sm:left-12 bottom-20 max-w-sm"
         >
-          <div className="rounded-[16px] bg-black/55 backdrop-blur-[2px] p-4 border border-white/10 space-y-1.5">
-            <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#8E93A2]">
-              ACT III // DEEP ORBIT
-            </div>
-            <h2 className="text-xl sm:text-3xl font-medium tracking-[-0.02em] leading-[1.12]">
-              Welcome to my orbit.
-            </h2>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E93A2]">
-              Move or hold &amp; drag to drift · Hold anywhere to slow time
-            </p>
-          </div>
+          <h2 className="text-2xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.08] text-[#F4F2EC]">
+            Still curious.
+          </h2>
+          <p className="mt-1.5 font-sans text-xs text-[#9A9891]">
+            Drag to drift. Hold to slow time.
+          </p>
         </motion.div>
 
         {holding && (
-          <div className="pointer-events-none absolute left-1/2 top-20 -translate-x-1/2 z-30 rounded-full border border-white/35 bg-black/75 px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#FFFFFF] backdrop-blur-md">
-            TIME DILATION: 0.15×
+          <div className="pointer-events-none absolute left-1/2 top-20 -translate-x-1/2 z-30 rounded-full border border-[#F4F2EC]/25 bg-[#0A0A0B]/80 px-4 py-1.5 font-mono text-[11px] text-[#F4F2EC] backdrop-blur-md">
+            0.15× speed
           </div>
         )}
 
-        <motion.div style={{ opacity: flashOpacity }} className="pointer-events-none absolute inset-0 z-20 bg-[#F0F1FA]" />
+        <motion.div style={{ opacity: flashOpacity }} className="pointer-events-none absolute inset-0 z-20 bg-[#F2F1EC]" />
 
         <div className="absolute bottom-6 right-5 sm:bottom-8 sm:right-10 z-30" onPointerDown={(e) => e.stopPropagation()}>
           <button
@@ -335,9 +284,9 @@ export function AstronautIntro({
               studioAudio.playClick();
               onSkipToWork();
             }}
-            className="mono-pill-dark inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/70 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#FFFFFF] backdrop-blur-md cursor-pointer"
+            className="mono-pill-dark min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#F4F2EC]/22 bg-[#0A0A0B]/70 px-4 font-sans text-xs font-medium text-[#F4F2EC] backdrop-blur-md cursor-pointer"
           >
-            Skip Story <ArrowDown className="h-3.5 w-3.5" />
+            Skip to work <ArrowDown className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>

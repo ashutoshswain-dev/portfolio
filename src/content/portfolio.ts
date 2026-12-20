@@ -24,6 +24,7 @@ export interface ProjectCaseStudy {
   repoUrl: string;
   liveUrl?: string;
   liveLabel?: string;
+  expectedMediaPath: string;
   xray: ProjectXRaySpec;
 }
 
@@ -32,70 +33,73 @@ export const OWNER = {
   shortName: "ASHU",
   handle: "ashutoshswain-dev",
   location: "Bhubaneswar, India",
-  coordinates: "20.2961° N, 85.8245° E",
   timezone: "IST (UTC+5:30)",
-  role: "Full-Stack & AI Systems Engineer",
-  tagline: "Turning complex business systems & raw data into production software.",
-  bio: "Full-stack & AI systems engineer based in Bhubaneswar, India—building production software by day and architecting commercial backends, retrieval-augmented AI engines, and real-time operational tools outside office hours.",
+  role: "Full-Stack & Retrieval Systems Engineer",
+  tagline: "Software for real billing counters, policy documents, and small operations teams.",
+  bio: "I live and work in Bhubaneswar, India. Most days I build production web applications. After hours I work on commercial backends, citation-grounded retrieval systems, and internal tools that have to survive messy real-world input.",
   githubUrl: "https://github.com/ashutoshswain-dev",
   secondaryGithubHandle: "ASHU00ASHU",
   secondaryGithubUrl: "https://github.com/ASHU00ASHU",
   resumeUrl: "/resume.pdf",
   email: "hello@ashutoshswain.dev",
+  expectedPortraitPath: "public/media/ashutosh.jpg",
   craftTimeline: [
     {
       step: "01",
-      title: "Start from the ground truth",
-      detail: "Before writing UI, I model the real operational bottlenecks—GST tax splits, credit ledgers, shift handoffs, or multi-turn policy citations—as strict schemas and invariants.",
+      title: "Model the ledger first",
+      detail:
+        "Before touching components, I write down the awkward parts: GST tax splits, credit balances, shift handoffs, and multi-turn citation IDs.",
     },
     {
       step: "02",
-      title: "Enforce boundaries & evals",
-      detail: "Zod / Pydantic contracts at every API boundary, explicit RBAC across user roles, and deterministic regression gates for retrieval AI so changes never fail silently.",
+      title: "Keep contracts strict",
+      detail:
+        "Zod and Pydantic validation at request boundaries, clear role checks, and regression tests on retrieval pipelines so small edits fail loudly.",
     },
     {
       step: "03",
-      title: "Ship resiliently, design with restraint",
-      detail: "Docker Compose parity, Redis caching with graceful fallback when offline, and clean monochrome interfaces that stay fast, readable, and calm under pressure.",
+      title: "Degrade cleanly",
+      detail:
+        "Docker Compose parity locally, Redis caching with in-memory fallback when offline, and quiet interfaces that stay legible under load.",
     },
   ],
   storyTiles: [
     {
       code: "01",
-      title: "Systems-First Thinking",
-      detail: "Validation boundaries, normalized PostgreSQL schemas, and explicit RBAC before interface polish.",
+      title: "Schema first",
+      detail: "Strict validation, normalized PostgreSQL tables, and explicit RBAC before polish.",
     },
     {
       code: "02",
-      title: "Evaluation-Driven AI",
-      detail: "Hybrid lexical + semantic retrieval, citation grounding, deterministic regression gates, and unit tests.",
+      title: "Tested retrieval",
+      detail: "Hybrid lexical and dense search with citation spans, unit tests, and regression suites.",
     },
     {
       code: "03",
-      title: "Zero-Fluff Production Shipping",
-      detail: "Docker Compose parity, Redis caching & rate limits with graceful degradation when services are offline.",
+      title: "Boring reliability",
+      detail: "Docker Compose parity, rate limits, and clean fallbacks when Redis or Postgres is down.",
     },
     {
       code: "04",
-      title: "Tactile Frontend Craft",
-      detail: "Restrained typography, physical inertia, 3D WebGL storytelling, and instant plain-mode escape hatches.",
+      title: "Calm interfaces",
+      detail: "Readable typography, predictable scroll physics, and a plain-text mode whenever you want it.",
     },
   ],
   principles: [
     {
       code: "01",
-      title: "Schema & Invariants First",
-      detail: "Validation boundaries (Zod / Pydantic), normalized PostgreSQL tables, and explicit RBAC before UI polish.",
+      title: "Schema first",
+      detail: "Zod or Pydantic boundaries, normalized PostgreSQL tables, and explicit role checks before UI polish.",
     },
     {
       code: "02",
-      title: "Grounded AI, Never Vibes",
-      detail: "Hybrid lexical + semantic retrieval, citation anchoring, deterministic regression suites, and unit tests.",
+      title: "Cited answers",
+      detail: "Hybrid lexical and semantic retrieval with source spans, deterministic evals, and unit tests.",
     },
     {
       code: "03",
-      title: "Resilient Local-to-Prod",
-      detail: "Docker Compose parity, Redis caching & rate limits with graceful degradation when services are offline.",
+      title: "Clean fallbacks",
+      detail: "Docker Compose parity, Redis caching, and safe degradation when external services drop.",
     },
   ],
   craftMarquee: [
@@ -107,14 +111,14 @@ export const OWNER = {
     "PostgreSQL",
     "Redis",
     "Docker",
-    "Hybrid RAG",
+    "Hybrid RRF",
     "Zod",
     "RBAC",
-    "WebGL",
+    "Three.js",
   ],
   stackGroups: [
     {
-      label: "Languages & Core",
+      label: "Languages",
       items: ["TypeScript", "Python", "SQL", "JavaScript"],
     },
     {
@@ -122,12 +126,12 @@ export const OWNER = {
       items: ["NestJS", "FastAPI", "Next.js App Router", "PostgreSQL", "Prisma", "Redis", "Zod"],
     },
     {
-      label: "AI & Retrieval",
+      label: "Retrieval & Evals",
       items: ["Hybrid RRF Search", "Fuzzy BM25 Expansion", "Turn-Anchored Memory", "Citation Grounding", "Regression Gates"],
     },
     {
       label: "Frontend & Infra",
-      items: ["React", "Tailwind CSS", "Framer Motion", "Three.js / WebGL", "Matter.js", "Docker Compose"],
+      items: ["React", "Tailwind CSS", "Framer Motion", "Three.js", "Matter.js", "Docker Compose"],
     },
   ],
 };
@@ -138,31 +142,35 @@ export const PROJECTS: ProjectCaseStudy[] = [
     artifactId: "artifact-tradeos",
     code: "01",
     title: "TradeOS",
-    subtitle: "Commercial Operations & GST Billing Backend",
-    category: "Full-Stack System",
+    subtitle: "GST billing, inventory, and credit ledger backend",
+    category: "Full-Stack",
     status: "Flagship",
     summary:
-      "Commercial invoicing, GST billing, inventory tracking, udhaar (credit) collections, and role-based staff management built for real trade workflows.",
-    friction: "Distributors lose hours reconciling GST invoices, stock movement, and customer credit (udhaar) across fragile spreadsheets.",
-    system: "Modular NestJS backend with strict Zod request boundaries, normalized PostgreSQL ledgers, Redis caching, Docker Compose parity, and multi-staff RBAC.",
-    proof: "Full GST invoicing, real-time inventory ledger, udhaar settlement tracking, and owner/accountant/operator permissions.",
+      "Commercial invoicing, GST calculation, inventory tracking, udhaar (credit) collections, and role-based staff access for trade counters.",
+    friction:
+      "Distributors reconcile GST bills, stock counts, and customer credit (udhaar) across shared spreadsheets where a single missed entry skews the ledger.",
+    system:
+      "Modular NestJS API with Zod request validation, normalized PostgreSQL ledgers, Redis caching, Docker Compose parity, and multi-staff roles.",
+    proof:
+      "Supports GST invoicing, linked inventory movements, udhaar settlements, and owner, accountant, and operator permissions.",
     problem:
-      "Small and mid-sized distributors juggle fragmented spreadsheets for GST invoices, stock movement, customer credit ledgers (udhaar), and staff permissions—leading to reconciliation errors and slow billing counters.",
+      "Small and mid-sized distributors often run GST invoices, stock movement, customer credit ledgers, and staff permissions inside separate spreadsheets. Errors surface only during reconciliation.",
     architecture: [
-      "Modular NestJS API with strict Zod schema validation at every request boundary.",
-      "Relational PostgreSQL schema capturing invoices, GST tax splits, inventory ledger entries, and udhaar credit settlements.",
-      "Redis-backed caching and session/throttle support for snappy counter operations.",
-      "Docker Compose setup for reproducible local development and single-command service orchestration.",
-      "Role-based staff management separating owner, accountant, and counter operator permissions.",
+      "Modular NestJS API with Zod schema validation at every request boundary.",
+      "Relational PostgreSQL tables storing invoices, GST tax splits, inventory movements, and udhaar settlements.",
+      "Redis caching and throttling for responsive counter lookups.",
+      "Docker Compose config for reproducible local development.",
+      "Role-based access control separating owner, accountant, and counter operator actions.",
     ],
     highlights: [
-      "GST-compliant commercial invoicing & billing flows",
-      "Real-time inventory tracking tied to invoice line items",
-      "Udhaar credit ledger & collections tracking",
-      "Role-based access control (RBAC) for multi-staff shops",
+      "GST-compliant commercial invoicing and billing flows",
+      "Inventory tracking tied directly to invoice line items",
+      "Udhaar credit ledger and settlement history",
+      "Role-based access control for multi-staff shops",
     ],
     stack: ["TypeScript", "NestJS", "Zod", "PostgreSQL", "Redis", "Docker"],
     repoUrl: "https://github.com/ashutoshswain-dev",
+    expectedMediaPath: "public/media/tradeos.png",
     xray: {
       tableName: "invoices / udhaar_ledger",
       columns: ["id (cuid)", "gstin", "subtotal_paise", "tax_split", "balance_due", "staff_role"],
@@ -175,31 +183,35 @@ export const PROJECTS: ProjectCaseStudy[] = [
     artifactId: "artifact-veritas",
     code: "02",
     title: "Veritas Policy Agent",
-    subtitle: "Conversational Policy Retrieval Engine",
+    subtitle: "Conversational policy retrieval with citations",
     category: "AI & Retrieval",
     status: "Flagship",
     summary:
-      "Conversational policy retrieval agent with hybrid RRF search, fuzzy BM25 vocabulary expansion, turn-anchored memory, citation grounding, 50-case regression gate, and 62 unit tests.",
-    friction: "Generic RAG chatbots hallucinate policy clauses, drop context in follow-ups, and silently break when prompts or chunking shift.",
-    system: "Python/FastAPI pipeline combining hybrid Reciprocal Rank Fusion (RRF), fuzzy BM25 expansion, turn-anchored memory, and strict source citation grounding.",
-    proof: "Backed by a 50-case regression gate and 62 passing unit tests across retrieval and formatting logic.",
+      "Policy retrieval agent built with Python and FastAPI, combining hybrid RRF search, fuzzy BM25 expansion, turn-anchored memory, citation grounding, a 50-case regression gate, and 62 unit tests.",
+    friction:
+      "Naive RAG wrappers invent policy clauses, lose track of references on follow-up questions, and drift quietly after prompt or chunking edits.",
+    system:
+      "FastAPI pipeline fusing fuzzy BM25 expansion and dense retrieval via Reciprocal Rank Fusion, tied to turn-anchored memory and explicit source spans.",
+    proof:
+      "Guarded by a 50-case regression gate and 62 passing unit tests across retrieval and formatting code.",
     problem:
-      "Generic RAG chatbots hallucinate policy rules, lose context across multi-turn follow-ups, and break silently whenever prompts or chunking strategies change.",
+      "Most chat wrappers over internal documents invent clauses, drop context in follow-ups, and degrade quietly whenever chunk sizes or prompts change.",
     architecture: [
       "FastAPI service orchestrating a multi-stage hybrid retrieval pipeline.",
-      "Reciprocal Rank Fusion (RRF) combining lexical and dense signals for resilient ranking.",
-      "Fuzzy BM25 vocabulary expansion to bridge phrasing gaps between user questions and formal policy text.",
-      "Turn-anchored conversational memory that keeps follow-up references tied to verified prior turns.",
-      "Strict citation grounding so every factual claim maps back to retrieved source clauses.",
+      "Reciprocal Rank Fusion (RRF) blending lexical and dense rankings.",
+      "Fuzzy BM25 vocabulary expansion to bridge casual phrasing with formal policy wording.",
+      "Turn-anchored conversational memory keeping follow-ups linked to prior verified turns.",
+      "Citation grounding so factual claims trace back to retrieved clauses.",
     ],
     highlights: [
-      "Hybrid RRF search + fuzzy BM25 vocabulary expansion",
-      "Turn-anchored memory & verifiable citation grounding",
-      "50-case regression gate preventing retrieval/answer drift",
-      "62 passing unit tests across retrieval and formatting logic",
+      "Hybrid RRF search and fuzzy BM25 vocabulary expansion",
+      "Turn-anchored memory with source citation grounding",
+      "50-case regression gate catching retrieval drift",
+      "62 passing unit tests across retrieval and formatting",
     ],
-    stack: ["Python", "FastAPI", "Hybrid RRF", "BM25", "Citation Grounding"],
+    stack: ["Python", "FastAPI", "Hybrid RRF", "BM25", "Citations"],
     repoUrl: "https://github.com/ashutoshswain-dev",
+    expectedMediaPath: "public/media/veritas-policy-agent.png",
     xray: {
       tableName: "policy_chunks / eval_runs",
       columns: ["chunk_id", "doc_ref", "bm25_tokens", "rrf_score", "turn_anchor", "citation_span"],
@@ -212,32 +224,36 @@ export const PROJECTS: ProjectCaseStudy[] = [
     artifactId: "artifact-vortexx",
     code: "03",
     title: "Vortexx Ops",
-    subtitle: "Real-Time Project Management & Client Delivery Portal",
-    category: "Operational Platform",
-    status: "Live Portal",
+    subtitle: "Project operations and client delivery portal",
+    category: "Operations",
+    status: "Live",
     summary:
-      "Real-time project management platform and client delivery portal built for internal teams and external clients with granular role-based access control and live deliverable handoffs.",
-    friction: "Internal task tracking and client sign-offs splinter across chats and email threads—creating blind spots around ownership and delivery status.",
-    system: "Unified dual-surface workspace with granular RBAC separating internal team operations from scoped client views and live deliverable handoffs.",
-    proof: "Live production login portal deployed at vortexx-ops.com with account-scoped portal routing.",
+      "Project management and client delivery portal giving internal teams and external clients role-scoped access to milestones and handoffs.",
+    friction:
+      "Internal work and client sign-offs split across chat apps and email threads, obscuring who owns the next step.",
+    system:
+      "Shared workspace with strict role scoping separating internal notes from client-visible deliverables and handoff states.",
+    proof:
+      "Deployed live at vortexx-ops.com with authenticated, role-routed portal entry.",
     problem:
-      "Agencies and delivery teams split internal task tracking from client sign-offs across scattered chats, spreadsheets, and email threads—creating blind spots around ownership, status, and final deliverable handoffs.",
+      "Delivery teams split internal task lists from client approvals across chat threads and email, making ownership and milestone status hard to verify.",
     architecture: [
-      "Dual-surface workspace uniting internal team operations and scoped external client views.",
-      "Granular role-based access control isolating client-visible milestones from internal notes and workflows.",
-      "Structured deliverable handoff flows tracking review status, feedback cycles, and completion history.",
-      "Authenticated portal entry backed by session-guarded accounts and role-specific landing routes.",
+      "Shared workspace separating internal team notes from scoped external client views.",
+      "Role-based permissions controlling which milestones and files clients see.",
+      "Structured deliverable handoff flows tracking review status and completion history.",
+      "Authenticated login entry routing users by role.",
     ],
     highlights: [
-      "Internal team & external client unified portal",
-      "Granular role-based access control (RBAC)",
-      "Live deliverable handoffs & status tracking",
-      "Production login portal deployed at vortexx-ops.com",
+      "Unified internal team and external client portal",
+      "Granular role-based access control",
+      "Tracked deliverable handoffs and status states",
+      "Live login portal at vortexx-ops.com",
     ],
-    stack: ["Full-Stack", "RBAC", "Client Portal", "Live Handoffs", "Auth"],
+    stack: ["Full-Stack", "RBAC", "Client Portal", "Auth"],
     repoUrl: "https://github.com/ashutoshswain-dev",
     liveUrl: "https://vortexx-ops.com/accounts/login/?next=/",
-    liveLabel: "Live Portal",
+    liveLabel: "Open Portal",
+    expectedMediaPath: "public/media/vortexx-ops.png",
     xray: {
       tableName: "projects / deliverables / roles",
       columns: ["project_id", "client_org_id", "deliverable_state", "rbac_scope", "handoff_at"],
@@ -250,30 +266,34 @@ export const PROJECTS: ProjectCaseStudy[] = [
     artifactId: "artifact-hrms",
     code: "04",
     title: "HRMS Platform",
-    subtitle: "Extensible Human Resource Management System",
-    category: "Enterprise Platform",
+    subtitle: "Employee records, attendance, shifts, and payroll",
+    category: "Platform",
     status: "Flagship",
     summary:
-      "End-to-end HR operations platform covering employee records, attendance, leave management, shift tracking, payroll workflows, and role-based access control.",
-    friction: "Growing teams outgrow manual HR spreadsheets as attendance logs, shift handoffs, leave balances, and payroll inputs drift out of sync.",
-    system: "Normalized employee directory connecting attendance punches, shift tracking, leave approval workflows, payroll runs, and role-scoped RBAC.",
-    proof: "Separates employee self-service, manager approvals, and HR admin controls inside one cohesive schema.",
+      "Human resource management system covering employee records, attendance logs, shift tracking, leave approvals, payroll inputs, and role permissions.",
+    friction:
+      "Once a team grows past a handful of people, manual sheets for punches, shifts, leave balances, and payroll drift out of sync every month.",
+    system:
+      "Normalized directory connecting attendance logs, shift rules, leave approval states, payroll runs, and role-scoped access.",
+    proof:
+      "Employee self-service, manager approvals, and HR admin controls share a single consistent schema.",
     problem:
-      "Growing teams outgrow manual HR sheets quickly—attendance logs, shift handoffs, leave balances, and payroll inputs drift out of sync across roles.",
+      "Manual HR spreadsheets break down once teams juggle shifts, partial leaves, and monthly payroll corrections across multiple managers.",
     architecture: [
-      "Normalized employee directory linking attendance logs, shift assignments, and leave requests.",
-      "Configurable shift tracking and leave approval state machines with auditability.",
-      "Payroll calculation workflow anchored to verified attendance and approved leave data.",
-      "Granular RBAC separating employee self-service, manager approvals, and HR admin controls.",
+      "Normalized employee directory tying together attendance logs, shifts, and leave requests.",
+      "Leave approval and shift tracking state transitions with clear audit fields.",
+      "Payroll workflows grounded in verified attendance and approved leave rows.",
+      "Role permissions dividing employee self-service, manager approvals, and HR admin.",
     ],
     highlights: [
-      "Unified employee records & org structure",
-      "Attendance logging & shift tracking workflows",
-      "Leave request & approval lifecycle",
-      "Payroll integration & RBAC enforcement",
+      "Unified employee records and org structure",
+      "Attendance logging and shift tracking",
+      "Leave request and approval workflow",
+      "Payroll inputs linked to RBAC controls",
     ],
     stack: ["TypeScript", "Next.js", "PostgreSQL", "RBAC", "REST API"],
     repoUrl: "https://github.com/ashutoshswain-dev",
+    expectedMediaPath: "public/media/hrms-platform.png",
     xray: {
       tableName: "employees / attendance / payroll",
       columns: ["emp_id", "shift_id", "check_in", "leave_status", "pay_period", "rbac_scope"],
@@ -305,9 +325,12 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     title: "Malware Detection & Analysis",
     category: "Security ML",
     handle: "ASHU00ASHU",
-    problem: "Inspecting suspicious files, URLs, and Windows executables (.exe / .dll) requires switching between threat feeds and manual binary analysis.",
-    approach: "Dual Flask web workflow combining VirusTotal API static intelligence (files, hashes, URLs) with a Random Forest classifier trained on PE-header features extracted via pefile and filtered by feature importance.",
-    outcome: "README reports 99% overall accuracy across 3,923 PE samples (99.13% avg train / 98.63% avg validation).",
+    problem:
+      "Checking suspicious files, URLs, and Windows executables (.exe / .dll) means bouncing between threat lookups and binary headers.",
+    approach:
+      "Flask web app pairing VirusTotal static API lookups with a Random Forest classifier trained on PE-header features extracted via pefile.",
+    outcome:
+      "README reports 99% overall accuracy across 3,923 PE samples (99.13% avg train / 98.63% avg validation).",
     stack: ["Python", "Flask", "Scikit-Learn", "pefile", "VirusTotal API", "Joblib"],
     repoUrl: "https://github.com/ASHU00ASHU/Malware-Detection-and-Analysis-by-Ashutosh",
     demoUrl: "https://malware-detection-and-analysis-by-ashutosh-mwdem7uth4gkjtmhbmu.streamlit.app/",
@@ -319,9 +342,12 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     title: "MNIST CNN & ELM Forecasting Lab",
     category: "Deep Learning",
     handle: "ASHU00ASHU",
-    problem: "Understanding how convolutional architectures compare against lightweight dense networks and Extreme Learning Machines across vision and time-series tasks.",
-    approach: "Side-by-side Jupyter notebooks comparing a 3-layer Conv2D CNN (TensorFlow/Keras), a ~105K-parameter feedforward NN on MNIST, and an ELM AAPL stock forecasting experiment with an interactive Streamlit app.",
-    outcome: "98.85% test accuracy reported for the MNIST CNN model with interactive visualization.",
+    problem:
+      "Comparing how convolutional layers stack up against smaller dense networks and Extreme Learning Machines across vision and time-series data.",
+    approach:
+      "Notebooks contrasting a 3-layer Conv2D CNN (TensorFlow/Keras), a ~105K-parameter feedforward network on MNIST, and an ELM AAPL forecasting run with a Streamlit UI.",
+    outcome:
+      "98.85% test accuracy reported for the MNIST CNN model in the repo README.",
     stack: ["Python", "TensorFlow", "Keras", "Jupyter", "Streamlit"],
     repoUrl: "https://github.com/ASHU00ASHU/Deep-Learning-Prediction-Models-MNIST-CNN-Stock-Forecasting-",
     demoUrl: "https://d8guvpkpouoydzbv88cghw.streamlit.app/",
@@ -333,9 +359,12 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     title: "Weather Project (Offline Android)",
     category: "Offline Mobile",
     handle: "ASHU00ASHU",
-    problem: "Outdoor navigation and weather awareness fail when hikers and trekkers lose cellular connectivity.",
-    approach: "Offline-first Kotlin/Jetpack Android utility reading onboard SensorManager APIs (barometer, temperature, altitude) with compass backtracking, beacons, path retracing, and local SQLite (Room) persistence.",
-    outcome: "Self-contained sensor-driven survival and navigation toolkit with zero internet dependency.",
+    problem:
+      "Weather and navigation apps stop being useful the moment a trail loses signal.",
+    approach:
+      "Kotlin/Jetpack Android tool reading onboard SensorManager sensors (barometer, temperature, altitude) with compass backtracking and Room SQLite storage.",
+    outcome:
+      "Runs locally using device sensors with no network dependency.",
     stack: ["Kotlin", "Android Jetpack", "SensorManager", "Room / SQLite"],
     repoUrl: "https://github.com/ASHU00ASHU/weather-project",
   },
@@ -351,11 +380,11 @@ export const CONTACT_SCOPES = [
   "Backend & API Systems",
   "Billing / Ops Workflow",
   "HRMS / Client Portal",
-  "Technical Architecture Review",
+  "Architecture Review",
 ] as const;
 
 export const STUDIO_TIMELINES = [
-  "Immediate (Next 2 weeks)",
-  "This Quarter",
-  "Flexible / Exploring",
+  "Next 2 weeks",
+  "This quarter",
+  "Exploring",
 ] as const;

@@ -10,8 +10,8 @@ export function PeekBioCard({ className = "" }: { className?: string }) {
   return (
     <div className={`select-none rounded-[18px] border border-white/14 bg-[#0D0E12] p-4 text-[#FFFFFF] w-full max-w-[330px] ${className}`}>
       <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#8E93A2]">
-          + ID-00 BIO
+        <span className="font-mono text-[10px] font-medium text-[#9A9891]">
+          Profile card
         </span>
         <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#E8ECF5]">
           <MapPin className="h-3 w-3" /> {OWNER.location}

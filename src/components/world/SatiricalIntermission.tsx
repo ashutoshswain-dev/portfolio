@@ -6,73 +6,72 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import { ArrowDown, Bug, Package } from "lucide-react";
 import { studioAudio } from "@/lib/audio";
 
-const COSMIC_ARTIFACTS = [
+const FIELD_NOTES = [
   {
-    id: "dark-matter",
-    label: "DARK MATTER (85%)",
-    quip: "Scientists still can't explain it. Mostly node_modules.",
-    x: "12%",
-    y: "26%",
-  },
-  {
-    id: "atlas",
-    label: "ATLAS.JS",
-    quip: "One unpaid volunteer holding up the entire digital sky.",
-    x: "76%",
-    y: "22%",
-  },
-  {
-    id: "fermi",
-    label: "FERMI PARADOX",
-    quip: "Where are all the aliens? Stuck in a meeting that could've been an email.",
+    id: "skeleton",
+    label: "SkeletonUtils.clone",
+    quip: "Cloned a rigged shuttle with .clone(). Camera spawned inside the cargo bay.",
     x: "14%",
+    y: "27%",
+  },
+  {
+    id: "immutable",
+    label: "immutable + ?v=2",
+    quip: "Cached a 49 MB GLB for one full year. Added ?v=2 in quiet embarrassment.",
+    x: "76%",
+    y: "23%",
+  },
+  {
+    id: "idempotency",
+    label: "Idempotency-Key",
+    quip: "Left it off an invoice POST once. One customer paid twice before lunch.",
+    x: "14%",
+    y: "71%",
+  },
+  {
+    id: "suspense",
+    label: "Shared Suspense",
+    quip: "One heavy model held the rocket, Earth, and astronaut hostage together.",
+    x: "74%",
     y: "72%",
   },
   {
-    id: "pandora",
-    label: "PANDORA'S REPO",
-    quip: "Whatever you do, never run git push --force.",
-    x: "74%",
-    y: "74%",
-  },
-  {
-    id: "icarus",
-    label: "ICARUS_CONFIG.ENV",
-    quip: "Flew too close to Production at Temperature 2.0.",
+    id: "resend",
+    label: "res.error",
+    quip: "Assumed Resend throws on reject. It returned an error object instead.",
     x: "48%",
-    y: "18%",
+    y: "19%",
   },
 ] as const;
 
 const ASTRO_QUIPS = [
-  "Time dilation: 5 minutes in a standup feels like 7 years on Earth.",
-  "Have you seen the prod .env?",
-  "Still looking for that missing semicolon.",
+  "Checked the response headers twice. Still missed immutable.",
+  "Wrote regression tests after the duplicate invoice. Once.",
+  "The 3D scene works. Please don't open the network tab.",
 ];
 
 const CAT_QUIPS = [
-  "Do not open the box. The tests are passing right now.",
-  "I knocked the server off the table. Purely for physics.",
-  "Needs more espresso, fewer buzzwords.",
+  "Leave the box shut. The tests pass right now.",
+  "Your fallback worked. Nobody noticed.",
+  "Read the changelog before bumping the major version.",
 ];
 
 const DRONE_QUIPS = [
-  "I didn't hallucinate — I merely prophesied an alternate timeline.",
-  "Even the Oracle of Delphi had a 12% error rate.",
-  "Have you tried turning the universe off and on again?",
+  "Returned HTTP 200. What you do with the empty body is your business.",
+  "I cited a method added next year.",
+  "Have you tried bumping ?v=2?",
 ];
 
 const BEAT_STOPS = [
-  { id: "01", label: "Beat 1: Scope Creep Black Hole", progress: 0.165, min: 0.06, max: 0.26 },
-  { id: "02", label: "Beat 2: ORACLE-0 & ACME Anvil", progress: 0.385, min: 0.26, max: 0.51 },
-  { id: "03", label: "Beat 3: Playable Quantum Bug", progress: 0.6, min: 0.51, max: 0.69 },
-  { id: "04", label: "Beat 4: Ensemble Placards", progress: 0.73, min: 0.69, max: 0.93 },
+  { id: "01", label: "Scope creep", progress: 0.165 },
+  { id: "02", label: "Confident rewrite", progress: 0.39 },
+  { id: "03", label: "Catch the bug", progress: 0.6 },
+  { id: "04", label: "Notes", progress: 0.74 },
 ] as const;
 
 interface SatiricalIntermissionProps {
@@ -89,29 +88,21 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
   const [discovered, setDiscovered] = useState<string[]>([]);
   const [bugCaught, setBugCaught] = useState(false);
   const [bugPos, setBugPos] = useState({ x: 64, y: 54 });
-  const [bugsObserved, setBugsObserved] = useState(0);
 
   const [astroQuipIdx, setAstroQuipIdx] = useState<number | null>(null);
   const [catQuipIdx, setCatQuipIdx] = useState<number | null>(null);
   const [droneQuipIdx, setDroneQuipIdx] = useState<number | null>(null);
 
+  // Direct scrollYProgress — Lenis handles smooth inertia (no double-dampening)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 48,
-    damping: 20,
-    mass: 0.55,
-    restDelta: 0.0004,
-  });
-
-  useMotionValueEvent(smoothProgress, "change", (v) => {
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
     const p = Math.max(0, Math.min(1, v));
     setPct(Math.round(p * 100));
 
-    // Audio-only cue on anvil impact; all visuals remain 100% scroll-scrubbed
     if (p >= 0.45 && p < 0.49 && !anvilFired.current) {
       anvilFired.current = true;
       studioAudio.playAnvilClang();
@@ -120,93 +111,71 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
     }
   });
 
-  // Concentric Looney Tunes Iris-In (0.00-0.065) & Iris-Out (0.93-1.00)
-  const irisClip = useTransform(smoothProgress, (v) => {
+  const irisClip = useTransform(scrollYProgress, (v) => {
     if (v < 0.065) {
       const t = Math.max(0, v) / 0.065;
       const eased = t * t * (3 - 2 * t);
-      const r = 4 + eased * 146;
-      return `circle(${r.toFixed(1)}% at 50% 50%)`;
+      return `circle(${(4 + eased * 146).toFixed(1)}% at 50% 50%)`;
     }
     if (v > 0.93) {
       const t = Math.min(1, (v - 0.93) / 0.07);
       const eased = t * t * (3 - 2 * t);
-      const r = Math.max(0, 150 - eased * 150);
-      return `circle(${r.toFixed(1)}% at 50% 50%)`;
+      return `circle(${Math.max(0, 150 - eased * 150).toFixed(1)}% at 50% 50%)`;
     }
     return "circle(150% at 50% 50%)";
   });
 
-  const ringScale = useTransform(smoothProgress, [0, 0.065, 0.93, 1], [0.55, 1, 1, 0.25]);
+  const ringScale = useTransform(scrollYProgress, [0, 0.065, 0.93, 1], [0.6, 1, 1, 0.3]);
 
-  // 100% scroll-scrubbed, reversible stage micro-shake at ACME anvil impact (0.445-0.485)
+  // Subtle reversible shake right at the anvil drop (0.445-0.485)
   const stageShakeX = useTransform(
-    smoothProgress,
-    [0.445, 0.452, 0.458, 0.464, 0.47, 0.476, 0.485],
-    [0, -9, 9, -6, 6, -3, 0]
+    scrollYProgress,
+    [0.445, 0.453, 0.461, 0.469, 0.477, 0.485],
+    [0, -7, 7, -5, 3, 0]
   );
   const stageShakeY = useTransform(
-    smoothProgress,
-    [0.445, 0.452, 0.458, 0.464, 0.47, 0.476, 0.485],
-    [0, 6, -5, 4, -3, 1, 0]
+    scrollYProgress,
+    [0.445, 0.453, 0.461, 0.469, 0.477, 0.485],
+    [0, 5, -4, 3, -2, 0]
   );
 
-  // ==================== BEAT 1 (0.06-0.26): Scope Creep Black Hole & Schrödinger ====================
-  // 0.06-0.11 enter, 0.11-0.22 hold plateau (~890px), 0.22-0.26 slow zip out
-  const beat1Opacity = useTransform(smoothProgress, [0.06, 0.11, 0.22, 0.26], [0, 1, 1, 0]);
-  const beat1X = useTransform(smoothProgress, [0.06, 0.11, 0.22, 0.26], [28, 0, 0, -40]);
-  const blackHoleRotate = useTransform(smoothProgress, [0.06, 0.26], [0, 220]);
-  const spaghettifyScaleX = useTransform(smoothProgress, [0.09, 0.22], [1, 1.38]);
-  const spaghettifySkew = useTransform(smoothProgress, [0.09, 0.22], [-6, -24]);
-  const spaghettifyX = useTransform(smoothProgress, [0.09, 0.22], [0, -24]);
-  const astroPullRotate = useTransform(smoothProgress, [0.08, 0.22], [-6, -18]);
-  const astroPullX = useTransform(smoothProgress, [0.08, 0.22], [0, 14]);
-  const catCutInOpacity = useTransform(smoothProgress, [0.11, 0.15, 0.22, 0.26], [0, 1, 1, 0]);
-  const catCutInX = useTransform(smoothProgress, [0.11, 0.15, 0.22, 0.26], [48, 0, 0, 36]);
-  const catCutInScale = useTransform(smoothProgress, [0.11, 0.15, 0.22], [0.92, 1, 1.06]);
+  // Beat 1 (0.06-0.26): enter -> flat hold -> exit
+  const beat1Opacity = useTransform(scrollYProgress, [0.06, 0.1, 0.22, 0.26], [0, 1, 1, 0]);
+  const beat1X = useTransform(scrollYProgress, [0.06, 0.1, 0.22, 0.26], [24, 0, 0, -32]);
+  const blackHoleRotate = useTransform(scrollYProgress, [0.06, 0.26], [0, 180]);
+  const spaghettifyScaleX = useTransform(scrollYProgress, [0.09, 0.22], [1, 1.32]);
+  const spaghettifySkew = useTransform(scrollYProgress, [0.09, 0.22], [-4, -18]);
+  const spaghettifyX = useTransform(scrollYProgress, [0.09, 0.22], [0, -20]);
+  const astroPullRotate = useTransform(scrollYProgress, [0.08, 0.22], [-5, -14]);
+  const astroPullX = useTransform(scrollYProgress, [0.08, 0.22], [0, 12]);
+  const catCutInOpacity = useTransform(scrollYProgress, [0.1, 0.14, 0.22, 0.26], [0, 1, 1, 0]);
+  const catCutInX = useTransform(scrollYProgress, [0.1, 0.14, 0.22, 0.26], [36, 0, 0, 28]);
 
-  // ==================== BEAT 2 (0.26-0.51): ORACLE-0 / Sisyphus & ACME Anvil ====================
-  // 0.26-0.35 setup hold, 0.35-0.42 shadow & ...YIKES. hold, 0.42-0.465 zip & slam, 0.465-0.51 settle
-  const beat2Opacity = useTransform(smoothProgress, [0.255, 0.3, 0.49, 0.515], [0, 1, 1, 0]);
-  const droneFloatY = useTransform(smoothProgress, [0.26, 0.35, 0.45, 0.51], [14, -8, 6, -6]);
-  const droneTilt = useTransform(smoothProgress, [0.26, 0.38, 0.51], [-5, 4, -4]);
+  // Beat 2 (0.26-0.51): confident rewrite & 49 MB anvil
+  const beat2Opacity = useTransform(scrollYProgress, [0.255, 0.295, 0.49, 0.515], [0, 1, 1, 0]);
+  const droneTilt = useTransform(scrollYProgress, [0.26, 0.39, 0.51], [-4, 3, -3]);
+  const shadowScaleX = useTransform(scrollYProgress, [0.34, 0.42, 0.465], [0.25, 1.1, 1.2]);
+  const shadowOpacity = useTransform(scrollYProgress, [0.33, 0.37, 0.47, 0.51], [0, 0.65, 0.8, 0]);
+  const beat2AstroX = useTransform(scrollYProgress, [0.26, 0.42, 0.46, 0.51], [0, 0, -135, -160]);
+  const beat2AstroRotate = useTransform(scrollYProgress, [0.34, 0.375, 0.42, 0.455], [0, -7, -7, -14]);
+  const yikesOpacity = useTransform(scrollYProgress, [0.345, 0.365, 0.415, 0.435], [0, 1, 1, 0]);
+  const anvilY = useTransform(scrollYProgress, [0.42, 0.456], ["-165%", "0%"]);
+  const anvilOpacity = useTransform(scrollYProgress, [0.414, 0.43, 0.492, 0.51], [0, 1, 1, 0]);
+  const clangOpacity = useTransform(scrollYProgress, [0.45, 0.46, 0.494, 0.51], [0, 1, 1, 0]);
+  const gravityLineOpacity = useTransform(scrollYProgress, [0.462, 0.475, 0.498, 0.515], [0, 1, 1, 0]);
 
-  // Widening shadow beneath astronaut (0.35-0.42)
-  const shadowScaleX = useTransform(smoothProgress, [0.34, 0.42, 0.465], [0.22, 1.15, 1.25]);
-  const shadowOpacity = useTransform(smoothProgress, [0.33, 0.37, 0.47, 0.51], [0, 0.72, 0.85, 0]);
+  // Beat 3 (0.51-0.69): dodging Idempotency bug
+  const beat3Opacity = useTransform(scrollYProgress, [0.505, 0.54, 0.665, 0.7], [0, 1, 1, 0]);
+  const doormatRotate = useTransform(scrollYProgress, [0.51, 0.6, 0.69], [-3, 1.5, -2]);
 
-  // Astronaut looks up (0.345-0.42), holds "...YIKES." sign, then zips sideways (0.42-0.46)
-  const beat2AstroX = useTransform(smoothProgress, [0.26, 0.42, 0.46, 0.51], [0, 0, -140, -170]);
-  const beat2AstroSkew = useTransform(smoothProgress, [0.418, 0.44, 0.465], [0, 16, 0]);
-  const beat2AstroRotate = useTransform(smoothProgress, [0.34, 0.375, 0.42, 0.455], [0, -8, -8, -18]);
-  const yikesOpacity = useTransform(smoothProgress, [0.345, 0.37, 0.415, 0.435], [0, 1, 1, 0]);
-  const yikesScale = useTransform(smoothProgress, [0.345, 0.37, 0.415, 0.435], [0.7, 1, 1.02, 0.75]);
-  const zipLinesOpacity = useTransform(smoothProgress, [0.42, 0.435, 0.46, 0.475], [0, 1, 0.8, 0]);
+  // Beat 4 (0.69-0.93): crisp non-overlapping placards
+  const beat4Opacity = useTransform(scrollYProgress, [0.685, 0.715, 0.915, 0.94], [0, 1, 1, 0]);
+  const placard1Opacity = useTransform(scrollYProgress, [0.69, 0.7, 0.758, 0.768], [0, 1, 1, 0]);
+  const placard2Opacity = useTransform(scrollYProgress, [0.774, 0.784, 0.838, 0.848], [0, 1, 1, 0]);
+  const placard3Opacity = useTransform(scrollYProgress, [0.854, 0.864, 0.918, 0.932], [0, 1, 1, 0]);
+  const railProgressScale = useTransform(scrollYProgress, [0.06, 0.93], [0, 1]);
 
-  // Anvil slam (0.42-0.458) & CLANG! starburst (0.45-0.505)
-  const anvilY = useTransform(smoothProgress, [0.42, 0.458], ["-165%", "0%"]);
-  const anvilOpacity = useTransform(smoothProgress, [0.412, 0.43, 0.492, 0.51], [0, 1, 1, 0]);
-  const clangOpacity = useTransform(smoothProgress, [0.45, 0.462, 0.495, 0.51], [0, 1, 1, 0]);
-  const clangScale = useTransform(smoothProgress, [0.45, 0.465, 0.495], [0.65, 1.08, 1]);
-  const gravityLineOpacity = useTransform(smoothProgress, [0.462, 0.478, 0.498, 0.515], [0, 1, 1, 0]);
-
-  // ==================== BEAT 3 (0.51-0.69): Playable Quantum Bug ====================
-  const beat3Opacity = useTransform(smoothProgress, [0.505, 0.545, 0.665, 0.7], [0, 1, 1, 0]);
-  const doormatRotate = useTransform(smoothProgress, [0.51, 0.6, 0.69], [-4, 1.5, -2.5]);
-
-  // ==================== BEAT 4 (0.69-0.93): Ensemble & 3 Non-Overlapping Dwell Placards ====================
-  const beat4Opacity = useTransform(smoothProgress, [0.685, 0.72, 0.915, 0.94], [0, 1, 1, 0]);
-  const placard1Opacity = useTransform(smoothProgress, [0.69, 0.71, 0.754, 0.768], [0, 1, 1, 0]);
-  const placard2Opacity = useTransform(smoothProgress, [0.774, 0.788, 0.832, 0.846], [0, 1, 1, 0]);
-  const placard3Opacity = useTransform(smoothProgress, [0.852, 0.866, 0.916, 0.932], [0, 1, 1, 0]);
-  const pullCordY = useTransform(smoothProgress, [0.89, 0.95], ["-36px", "26px"]);
-
-  // Bottom progress rail thumb scale
-  const railProgressScale = useTransform(smoothProgress, [0.06, 0.93], [0, 1]);
-
-  const activeBeatIdx =
-    pct < 26 ? 0 : pct < 51 ? 1 : pct < 69 ? 2 : 3;
-
+  const activeBeatIdx = pct < 26 ? 0 : pct < 51 ? 1 : pct < 69 ? 2 : 3;
   const isBeat3Active = pct >= 51 && pct <= 69;
   const isBeat4Active = pct >= 69 && pct <= 93;
 
@@ -217,10 +186,7 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
     const rect = el.getBoundingClientRect();
     const sectionTop = rect.top + window.scrollY;
     const travel = Math.max(1, el.offsetHeight - window.innerHeight);
-    window.scrollTo({
-      top: sectionTop + travel * progress,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: sectionTop + travel * progress, behavior: "smooth" });
   }, []);
 
   const handleStageMove = useCallback(
@@ -230,20 +196,16 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
       const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
       setSpotlight({ x: px, y: py, active: true });
 
-      // Check proximity to cosmic artifacts
-      for (const art of COSMIC_ARTIFACTS) {
-        const ax = parseFloat(art.x);
-        const ay = parseFloat(art.y);
-        if (Math.hypot(px - ax, py - ay) < 11) {
+      for (const note of FIELD_NOTES) {
+        if (Math.hypot(px - parseFloat(note.x), py - parseFloat(note.y)) < 10.5) {
           setDiscovered((prev) => {
-            if (prev.includes(art.id)) return prev;
+            if (prev.includes(note.id)) return prev;
             studioAudio.playCartoonPop();
-            return [...prev, art.id];
+            return [...prev, note.id];
           });
         }
       }
 
-      // Quantum bug cursor dodge during Beat 3 dwell
       if (isBeat3Active && !bugCaught) {
         const distPx = Math.hypot(
           ((px - bugPos.x) / 100) * rect.width,
@@ -263,7 +225,6 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
   const handleCatchBug = useCallback(() => {
     if (bugCaught) return;
     setBugCaught(true);
-    setBugsObserved((n) => n + 1);
     studioAudio.playSitcomRimshot();
   }, [bugCaught]);
 
@@ -271,13 +232,13 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
     return (
       <section
         id="intermission"
-        className="bg-[#000000] text-[#F4F4F0] py-16 px-6 border-y border-white/12 text-center"
+        className="bg-[#0A0A0B] text-[#F4F2EC] py-16 px-6 border-y border-[#F4F2EC]/12 text-center"
       >
-        <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#8E93A2]">
-          EPISODE 02 // &ldquo;SCHRÖDINGER&apos;S DEPLOY&rdquo;
+        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A9891]">
+          Debug log
         </div>
         <p className="mt-3 text-xl sm:text-2xl font-medium">
-          AI promised magic. Mythology warned us. I just engineer systems that actually hold.
+          Every shortcut asks for rent later. Good systems fail loudly in tests.
         </p>
       </section>
     );
@@ -287,109 +248,97 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
     <section
       id="intermission"
       ref={sectionRef}
-      aria-label="Episode 02 satirical cosmic sitcom intermission"
-      className="relative w-full h-[680vh] md:h-[1000vh] bg-[#F0F1FA]"
+      aria-label="Debug notes intermission"
+      className="relative w-full h-[520vh] md:h-[720vh] bg-[#F2F1EC]"
     >
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#F0F1FA]">
-        {/* Concentric Looney Tunes Monochrome Iris Stage */}
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#F2F1EC]">
         <motion.div
           style={{ clipPath: irisClip, x: stageShakeX, y: stageShakeY }}
           onPointerMove={handleStageMove}
           onPointerLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
-          className="relative h-full w-full bg-[#050507] text-[#F4F4F0] overflow-hidden select-none"
+          className="relative h-full w-full bg-[#0A0A0B] text-[#F4F2EC] overflow-hidden select-none"
         >
-          {/* Layered concentric target rings scaled reversibly with iris */}
+          {/* Quiet concentric rings */}
           <motion.div
             style={{ scale: ringScale }}
             className="pointer-events-none absolute inset-0 flex items-center justify-center"
           >
-            <div className="h-[1100px] w-[1100px] rounded-full border border-white/8 bg-[#0b0b0e]/40" />
-            <div className="absolute h-[820px] w-[820px] rounded-full border border-white/10 bg-[#141418]/35" />
-            <div className="absolute h-[540px] w-[540px] rounded-full border border-white/14 bg-[#26262C]/25" />
+            <div className="h-[1080px] w-[1080px] rounded-full border border-[#F4F2EC]/6" />
+            <div className="absolute h-[780px] w-[780px] rounded-full border border-[#F4F2EC]/8" />
+            <div className="absolute h-[500px] w-[500px] rounded-full border border-[#F4F2EC]/11" />
           </motion.div>
 
-          {/* Searchlight cursor halo */}
+          {/* Subtle pointer lamp */}
           {spotlight.active && (
             <div
-              className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
+              className="pointer-events-none absolute inset-0 z-10"
               style={{
-                background: `radial-gradient(circle 160px at ${spotlight.x}% ${spotlight.y}%, rgba(244,244,240,0.13), transparent 72%)`,
+                background: `radial-gradient(circle 160px at ${spotlight.x}% ${spotlight.y}%, rgba(244,242,236,0.09), transparent 72%)`,
               }}
             />
           )}
 
-          {/* Projection frame & sitcom reel slate (clears fixed TopBar cleanly) */}
-          <div className="pointer-events-none absolute inset-x-4 sm:inset-x-7 top-20 bottom-4 sm:bottom-6 rounded-[20px] border border-white/14">
-            <span className="absolute -top-2.5 left-4 bg-[#050507] px-2 font-mono text-[9px] uppercase tracking-[0.22em] text-[#8E93A2]">
-              EPISODE 02 // &ldquo;SCHRÖDINGER&apos;S DEPLOY&rdquo;
-            </span>
-            <span className="hidden sm:inline absolute -top-2.5 right-4 bg-[#050507] px-2 font-mono text-[9px] uppercase tracking-[0.22em] text-[#F4F4F0]">
-              COSMIC ARTIFACTS: {discovered.length} / 5
-            </span>
-            <span className="absolute -bottom-2.5 left-4 bg-[#050507] px-2 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8E93A2]">
-              STARRING: ASHU, SCHRÖDINGER &amp; ORACLE-0
-            </span>
-            <span className="hidden sm:inline absolute -bottom-2.5 right-4 bg-[#050507] px-2 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8E93A2] tabular-nums">
-              REEL {String(pct).padStart(3, "0")}% · BUGS OBSERVED: {bugsObserved}
-            </span>
+          {/* Minimal caption */}
+          <div className="pointer-events-none absolute inset-x-5 sm:inset-x-10 top-20 flex items-center justify-between font-mono text-[10px] text-[#9A9891]">
+            <span>Field notes · real bugs from this build</span>
+            <span className="hidden sm:inline tabular-nums">{String(pct).padStart(3, "0")}%</span>
           </div>
 
-          {/* 5 Hidden Spotlight Cosmic Artifacts */}
-          {COSMIC_ARTIFACTS.map((art) => {
-            const found = discovered.includes(art.id);
+          {/* 5 Hidden field-note discoveries (quiet dots until revealed) */}
+          {FIELD_NOTES.map((note) => {
+            const found = discovered.includes(note.id);
             return (
               <button
-                key={art.id}
+                key={note.id}
                 type="button"
                 onClick={() => {
                   if (!found) {
-                    setDiscovered((prev) => [...prev, art.id]);
+                    setDiscovered((prev) => [...prev, note.id]);
                     studioAudio.playCartoonPop();
                   }
                 }}
-                style={{ left: art.x, top: art.y }}
-                className={`hidden md:block absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border px-2.5 py-1.5 text-left max-w-[190px] transition-all cursor-pointer ${
+                style={{ left: note.x, top: note.y }}
+                className={`hidden md:block absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-[10px] border px-2.5 py-1.5 text-left max-w-[205px] transition-all cursor-pointer ${
                   found
-                    ? "border-white/40 bg-[#1A1B20]/95 opacity-100 scale-100"
-                    : "border-white/10 bg-[#0D0E12]/40 opacity-20 hover:opacity-75 scale-95"
+                    ? "border-[#F4F2EC]/35 bg-[#161619]/95 opacity-100"
+                    : "border-[#F4F2EC]/12 bg-[#121214]/45 opacity-25 hover:opacity-80"
                 }`}
               >
-                <div className="font-mono text-[9px] font-semibold tracking-wider text-[#F4F4F0]">
-                  {found ? `★ ${art.label}` : "+ ?"}
+                <div className="font-mono text-[9px] font-medium text-[#F4F2EC]">
+                  {found ? note.label : "·"}
                 </div>
                 {found && (
-                  <div className="mt-0.5 text-[9px] leading-snug text-[#8E93A2]">
-                    {art.quip}
+                  <div className="mt-0.5 text-[10px] leading-snug text-[#9A9891]">
+                    {note.quip}
                   </div>
                 )}
               </button>
             );
           })}
 
-          {/* ==================== BEAT 1 (0.07–0.27): Black Hole + Schrödinger Mockumentary ==================== */}
+          {/* ==================== BEAT 1: Scope creep & dry reviewer ==================== */}
           <motion.div
             style={{ opacity: beat1Opacity, x: beat1X }}
             className="pointer-events-none absolute inset-0 z-20 flex flex-col sm:flex-row items-center justify-center gap-6 lg:gap-10 px-6 pb-16 sm:pb-0"
           >
-            {/* Scroll-scrubbed Monochrome Black Hole */}
             <div className="relative flex flex-col items-center shrink-0">
-              <div className="relative h-40 w-40 sm:h-48 sm:w-48 lg:h-56 lg:w-56 rounded-full border-2 border-white/55 bg-[#000000] shadow-[0_0_64px_rgba(244,244,240,0.28)] flex items-center justify-center">
+              <div className="relative h-40 w-40 sm:h-48 sm:w-48 lg:h-52 lg:w-52 rounded-full border border-[#F4F2EC]/45 bg-[#050506] shadow-[0_0_52px_rgba(244,242,236,0.16)] flex items-center justify-center">
                 <motion.div
                   style={{ rotate: blackHoleRotate }}
-                  className="absolute -inset-4 rounded-full border border-dashed border-white/35"
+                  className="absolute -inset-4 rounded-full border border-dashed border-[#F4F2EC]/25"
                 />
-                <span className="font-mono text-[9px] text-center uppercase tracking-[0.18em] text-[#8E93A2] px-4">
-                  BLACK HOLE // &ldquo;JUST ONE TINY FEATURE&rdquo;
+                <span className="font-sans text-xs text-center text-[#9A9891] px-5 leading-snug">
+                  &ldquo;Just one small tweak.&rdquo;
                 </span>
               </div>
               <motion.div
                 style={{ scaleX: spaghettifyScaleX, skewX: spaghettifySkew, x: spaghettifyX }}
-                className="mt-3 flex gap-2 font-mono text-[9px] origin-left"
+                className="mt-3 flex gap-2 font-mono text-[9px] origin-left text-[#F4F2EC]/85"
               >
-                {["DEADLINE", "SLEEP", "WEEKEND"].map((tag, i) => (
+                {["ESTIMATE", "FRIDAY", "SLEEP"].map((tag, i) => (
                   <span
                     key={tag}
-                    className="rounded border border-white/30 bg-[#1A1B20] px-2 py-0.5"
+                    className="rounded border border-[#F4F2EC]/22 bg-[#161619] px-2 py-0.5"
                     style={{ opacity: 1 - i * 0.14 }}
                   >
                     {tag}
@@ -398,7 +347,6 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
               </motion.div>
             </div>
 
-            {/* Astronaut pulling SCOPE crate */}
             <motion.div
               style={{ rotate: astroPullRotate, x: astroPullX }}
               className="hidden lg:flex items-center gap-3 origin-bottom shrink-0"
@@ -406,139 +354,121 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/astronaut-cutout.png"
-                alt="Ashu pulling scope crate"
-                className="h-[220px] w-auto"
+                alt="Astronaut holding scope crate"
+                className="cutout-grounded h-[215px] w-auto"
                 draggable={false}
               />
-              <div className="rounded-[10px] border-2 border-dashed border-white/60 bg-[#1A1B20] px-3 py-4 font-mono text-[10px]">
-                <Package className="h-5 w-5 mx-auto mb-1" />
+              <div className="rounded-[10px] border border-dashed border-[#F4F2EC]/45 bg-[#161619] px-3 py-4 font-mono text-[10px]">
+                <Package className="h-4 w-4 mx-auto mb-1 text-[#9A9891]" />
                 SCOPE
               </div>
             </motion.div>
 
-            {/* Sitcom Mockumentary Whip-Zoom Cat Cut-In (never overlaps Black Hole or Ashu) */}
             <motion.div
-              style={{ opacity: catCutInOpacity, x: catCutInX, scale: catCutInScale }}
-              className="shrink-0 rounded-[16px] border-2 border-[#F4F4F0] bg-[#141418] p-3 w-[210px] sm:w-[235px] lg:w-[245px] shadow-2xl"
+              style={{ opacity: catCutInOpacity, x: catCutInX }}
+              className="shrink-0 rounded-[14px] border border-[#F4F2EC]/22 bg-[#141416] p-3.5 w-[215px] sm:w-[240px] shadow-2xl"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/space-cat-cutout.png"
-                alt="Schrödinger the space cat"
-                className="h-[135px] sm:h-[175px] mx-auto w-auto"
+                alt="Space cat holding coffee"
+                className="cutout-grounded h-[135px] sm:h-[170px] mx-auto w-auto"
                 draggable={false}
               />
-              <div className="mt-2 border-t border-white/15 pt-2">
-                <div className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#F4F4F0]">
-                  SCHRÖDINGER
+              <div className="mt-2.5 border-t border-[#F4F2EC]/12 pt-2">
+                <div className="font-sans text-xs font-medium text-[#F4F2EC]">
+                  Schrödinger
                 </div>
-                <div className="text-[9px] leading-snug text-[#C8CDD8]">
-                  Chief Skeptic · Simultaneously shipped &amp; broken until a user logs in.
+                <div className="text-[10px] leading-snug text-[#9A9891]">
+                  Assumes broken until proven.
                 </div>
-                <div className="mt-1.5 rounded bg-[#F4F4F0] px-2 py-1 text-[9px] font-medium text-[#000000]">
-                  &ldquo;...That&apos;s the third deadline lost to gravity this week.&rdquo;
+                <div className="mt-2 rounded bg-[#F2F1EC] px-2.5 py-1.5 text-[10px] font-medium text-[#141413]">
+                  &ldquo;Third rebuild from an unversioned asset today.&rdquo;
                 </div>
               </div>
             </motion.div>
           </motion.div>
 
-          {/* ==================== BEAT 2 (0.27–0.50): ORACLE-0 Prometheus + ACME Anvil ==================== */}
+          {/* ==================== BEAT 2: Confident rewrite & 49 MB anvil ==================== */}
           <motion.div
             style={{ opacity: beat2Opacity }}
             className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6"
           >
-            {/* ORACLE-0 swooping in */}
-            <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-7 sm:-translate-y-14">
+            <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-7 sm:-translate-y-12">
               <motion.img
                 src="/assets/ai-drone-cutout.png"
-                alt="ORACLE-0 AI astrolabe drone"
-                style={{ y: droneFloatY, rotate: droneTilt }}
-                className="h-[160px] sm:h-[225px] w-auto"
+                alt="ORACLE-0 astrolabe drone"
+                style={{ rotate: droneTilt }}
+                className="cutout-grounded h-[160px] sm:h-[220px] w-auto"
                 draggable={false}
               />
               <div className="max-w-sm space-y-2.5">
-                <div className="rounded-[14px] border border-white/30 bg-[#1A1B20] p-3.5 text-xs sm:text-sm text-[#F4F4F0]">
-                  &ldquo;Behold! Like Prometheus stealing fire from Olympus, I rewrote the entire universe in 0.4 seconds!&rdquo;
+                <div className="rounded-[12px] border border-[#F4F2EC]/20 bg-[#161619] p-3.5 text-xs sm:text-sm text-[#F4F2EC]">
+                  &ldquo;Rewrote the GLB loader in forty lines. Zero errors.&rdquo;
                 </div>
-                <div className="rounded-[10px] border border-dashed border-white/40 bg-black/80 px-3 py-2 font-mono text-[10px] text-[#E8ECF5]">
-                  CONFIDENCE: 99.9% · ACCURACY: 0% (CITED A LIBRARY FROM 2031)
+                <div className="rounded-[10px] border border-dashed border-[#F4F2EC]/30 bg-[#0A0A0B]/85 px-3 py-2 font-mono text-[10px] text-[#9A9891]">
+                  Status: 200 · Canvas: empty
                 </div>
                 <motion.div
                   style={{ opacity: gravityLineOpacity }}
-                  className="rounded-[10px] border border-white/25 bg-[#F4F4F0] px-3 py-1.5 font-mono text-[10px] font-semibold text-[#000000]"
+                  className="rounded-[10px] bg-[#F2F1EC] px-3 py-1.5 font-sans text-xs font-medium text-[#141413]"
                 >
-                  ORACLE-0: &ldquo;Technically, gravity worked.&rdquo;
+                  &ldquo;Technically, gravity held.&rdquo;
                 </motion.div>
               </div>
             </div>
 
-            {/* Subtle background Sisyphus label & Icarus feather */}
-            <div className="mt-4 sm:-translate-y-12 flex flex-wrap items-center justify-center gap-4 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8E93A2]">
-              <span>SISYPHUS: LEGACY REWRITE</span>
+            <div className="mt-4 sm:-translate-y-10 flex flex-wrap items-center justify-center gap-3 font-mono text-[10px] text-[#9A9891]">
+              <span>Legacy migration</span>
               <span>·</span>
-              <span>ICARUS // TEMP: 2.0</span>
+              <span>Cache TTL: 1 year</span>
             </div>
 
-            {/* Astronaut + Widening Shadow + ...YIKES. Sign + Zip Speed Lines */}
             <div className="relative mt-4 sm:mt-0 sm:absolute sm:right-[12%] sm:bottom-[14%] flex flex-col items-center">
-              {/* ...YIKES. placard holds clearly across 0.345–0.415 */}
               <motion.div
-                style={{ opacity: yikesOpacity, scale: yikesScale }}
-                className="mb-1 rounded-[8px] border-2 border-[#000000] bg-[#F4F4F0] px-3 py-1 font-mono text-[10px] font-black tracking-[0.18em] text-[#000000] shadow-xl"
+                style={{ opacity: yikesOpacity }}
+                className="mb-1.5 rounded-[8px] border border-[#141413] bg-[#F2F1EC] px-3 py-1 font-sans text-xs font-medium text-[#141413] shadow-xl"
               >
-                ...YIKES.
+                Oh.
               </motion.div>
 
               <div className="relative flex items-center justify-center">
-                {/* Speed lines when zipping sideways */}
-                <motion.div
-                  style={{ opacity: zipLinesOpacity }}
-                  className="absolute -right-8 flex flex-col gap-1.5"
-                >
-                  <div className="h-0.5 w-16 bg-white/80" />
-                  <div className="h-0.5 w-24 bg-white/60" />
-                  <div className="h-0.5 w-12 bg-white/80" />
-                </motion.div>
-
                 <motion.img
                   src="/assets/astronaut-cutout.png"
-                  alt="Ashu dodging ACME anvil"
-                  style={{ x: beat2AstroX, skewX: beat2AstroSkew, rotate: beat2AstroRotate }}
-                  className="relative z-10 h-[115px] sm:h-[155px] w-auto"
+                  alt="Astronaut stepping aside"
+                  style={{ x: beat2AstroX, rotate: beat2AstroRotate }}
+                  className="cutout-grounded relative z-10 h-[115px] sm:h-[155px] w-auto"
                   draggable={false}
                 />
 
-                {/* Wile E. Coyote ACME Anvil slamming onto the shadow spot */}
                 <motion.div
                   style={{ y: anvilY, opacity: anvilOpacity }}
                   className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center"
                 >
-                  <div className="rounded-[8px] border-2 border-[#F4F4F0] bg-[#1A1B20] px-4 py-3 text-center font-mono shadow-2xl whitespace-nowrap">
-                    <div className="text-[10px] font-bold tracking-[0.2em] text-[#F4F4F0]">
-                      ACME // 16-TON
+                  <div className="rounded-[8px] border border-[#F4F2EC]/65 bg-[#161619] px-4 py-3 text-center font-mono shadow-2xl whitespace-nowrap">
+                    <div className="text-[10px] font-medium text-[#F4F2EC]">
+                      49 MB / Immutable (1 yr)
                     </div>
-                    <div className="text-[9px] text-[#8E93A2]">FRIDAY 5:59 PM DEPLOY</div>
+                    <div className="text-[9px] text-[#9A9891]">Friday 5:59 PM</div>
                   </div>
                 </motion.div>
 
-                {/* Halftone CLANG! Starburst */}
                 <motion.div
-                  style={{ opacity: clangOpacity, scale: clangScale }}
-                  className="absolute -top-6 z-30 rounded-full border-2 border-[#000000] bg-[#F4F4F0] px-5 py-2 font-mono text-sm font-black tracking-[0.18em] text-[#000000] -rotate-6 shadow-2xl"
+                  style={{ opacity: clangOpacity }}
+                  className="absolute -top-6 z-30 rounded-full border border-[#141413] bg-[#F2F1EC] px-4 py-1.5 font-mono text-xs font-semibold text-[#141413] -rotate-3 shadow-2xl"
                 >
-                  CLANG!
+                  THUD.
                 </motion.div>
               </div>
 
-              {/* Widening oval shadow directly underneath */}
               <motion.div
                 style={{ scaleX: shadowScaleX, opacity: shadowOpacity }}
-                className="mt-1 h-3.5 w-36 rounded-full bg-white/25 blur-[2px]"
+                className="mt-1 h-3 w-36 rounded-full bg-[#F4F2EC]/20 blur-[2px]"
               />
             </div>
           </motion.div>
 
-          {/* ==================== BEAT 3 (0.50–0.70): Playable Quantum Bug ==================== */}
+          {/* ==================== BEAT 3: Playable bug ==================== */}
           <motion.div
             style={{ opacity: beat3Opacity }}
             className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-6 ${
@@ -546,61 +476,45 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
             }`}
           >
             <div className="pointer-events-none text-center mb-6">
-              <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#8E93A2]">
-                BEAT 03 // QUANTUM QA
+              <div className="text-2xl sm:text-3xl font-medium tracking-[-0.025em]">
+                {bugCaught ? "Acceptable." : "Catch the duplicate invoice."}
               </div>
-              <div className="mt-1 text-xl sm:text-3xl font-medium">
-                {bugCaught ? "Acceptable." : "Catch Schrödinger's Quantum Bug!"}
-              </div>
-              <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E93A2]">
-                Sweep cursor for hidden cosmic artifacts while you chase it
-              </div>
+              <p className="mt-1.5 text-xs text-[#9A9891]">
+                Sweep the dark margin for real notes from this build.
+              </p>
             </div>
 
-            {/* WORKS ON MY MACHINE doormat */}
             <motion.div
               style={{ rotate: doormatRotate }}
-              className="pointer-events-none rounded-[8px] border-2 border-white/50 bg-[#1A1B20] px-7 py-4 font-mono text-xs font-semibold tracking-[0.18em]"
+              className="pointer-events-none rounded-[8px] border border-[#F4F2EC]/30 bg-[#161619] px-7 py-4 font-mono text-xs text-[#F4F2EC]/85"
             >
-              WORKS ON MY MACHINE
+              Worked locally.
             </motion.div>
 
-            {/* Playable Dodging Quantum Bug */}
             {!bugCaught ? (
               <button
                 type="button"
                 onClick={handleCatchBug}
                 style={{ left: `${bugPos.x}%`, top: `${bugPos.y}%` }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full border-2 border-[#000000] bg-[#F4F4F0] px-3.5 py-2 font-mono text-xs font-bold text-[#000000] shadow-2xl transition-all duration-150 hover:scale-110 cursor-pointer"
+                className="absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full border border-[#141413] bg-[#F2F1EC] px-3.5 py-2 font-mono text-[11px] font-medium text-[#141413] shadow-2xl transition-all duration-150 hover:scale-105 cursor-pointer"
               >
-                <Bug className="h-4 w-4" /> [500] QUANTUM BUG
+                <Bug className="h-3.5 w-3.5" /> No Idempotency-Key
               </button>
             ) : (
-              <div className="mt-6 rounded-full border-2 border-[#000000] bg-[#F4F4F0] px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#000000] shadow-2xl">
-                WAVEFUNCTION COLLAPSED · 62/62 PASS
+              <div className="mt-6 rounded-full border border-[#141413] bg-[#F2F1EC] px-5 py-2 font-mono text-xs font-medium text-[#141413] shadow-2xl">
+                Duplicate invoice blocked.
               </div>
             )}
           </motion.div>
 
-          {/* ==================== BEAT 4 (0.70–0.91): 3-Character Ensemble Sitcom Frame ==================== */}
+          {/* ==================== BEAT 4: Quiet trio & dry placards ==================== */}
           <motion.div
             style={{ opacity: beat4Opacity }}
             className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-4 pb-16 ${
               isBeat4Active ? "pointer-events-auto" : "pointer-events-none"
             }`}
           >
-            {/* Hanging cartoon pull-cord */}
-            <motion.div
-              style={{ y: pullCordY }}
-              className="pointer-events-none absolute right-[12%] top-0 flex flex-col items-center"
-            >
-              <div className="h-24 w-px bg-white/45" />
-              <div className="h-3.5 w-3.5 rounded-full bg-[#F4F4F0]" />
-            </motion.div>
-
-            {/* Clickable 3-Character Trio */}
             <div className="flex items-end justify-center gap-2 sm:gap-8">
-              {/* Schrödinger (Cat) */}
               <button
                 type="button"
                 onClick={() => {
@@ -608,10 +522,9 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                   setCatQuipIdx((i) => (i === null ? 0 : (i + 1) % CAT_QUIPS.length));
                 }}
                 className="group relative flex flex-col items-center cursor-pointer focus:outline-none"
-                title="Click Schrödinger"
               >
                 {catQuipIdx !== null && (
-                  <div className="mb-2 max-w-[165px] rounded-[10px] bg-[#F4F4F0] px-2.5 py-1.5 text-[10px] font-medium text-[#000000] shadow-lg">
+                  <div className="mb-2 max-w-[175px] rounded-[10px] bg-[#F2F1EC] px-2.5 py-1.5 text-[10px] font-medium text-[#141413] shadow-lg">
                     {CAT_QUIPS[catQuipIdx]}
                   </div>
                 )}
@@ -619,15 +532,14 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                 <img
                   src="/assets/space-cat-cutout.png"
                   alt="Schrödinger the space cat"
-                  className="h-[145px] sm:h-[235px] w-auto group-hover:scale-105 transition-transform"
+                  className="cutout-grounded h-[145px] sm:h-[230px] w-auto group-hover:scale-[1.03] transition-transform"
                   draggable={false}
                 />
-                <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8E93A2]">
-                  SCHRÖDINGER
+                <span className="mt-1 font-sans text-[10px] text-[#9A9891]">
+                  Schrödinger
                 </span>
               </button>
 
-              {/* Astronaut (Center) */}
               <button
                 type="button"
                 onClick={() => {
@@ -635,26 +547,24 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                   setAstroQuipIdx((i) => (i === null ? 0 : (i + 1) % ASTRO_QUIPS.length));
                 }}
                 className="group relative flex flex-col items-center cursor-pointer focus:outline-none"
-                title="Click Ashu"
               >
                 {astroQuipIdx !== null && (
-                  <div className="mb-2 max-w-[180px] rounded-[10px] bg-[#F4F4F0] px-2.5 py-1.5 text-[10px] font-medium text-[#000000] shadow-lg">
+                  <div className="mb-2 max-w-[185px] rounded-[10px] bg-[#F2F1EC] px-2.5 py-1.5 text-[10px] font-medium text-[#141413] shadow-lg">
                     {ASTRO_QUIPS[astroQuipIdx]}
                   </div>
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/assets/astronaut-cutout.png"
-                  alt="Ashu astronaut"
-                  className="h-[190px] sm:h-[290px] w-auto group-hover:scale-105 transition-transform"
+                  alt="Astronaut"
+                  className="cutout-grounded h-[185px] sm:h-[280px] w-auto group-hover:scale-[1.03] transition-transform"
                   draggable={false}
                 />
-                <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-[#F4F4F0]">
-                  ASHU
+                <span className="mt-1 font-sans text-[10px] text-[#F4F2EC]">
+                  Ashu
                 </span>
               </button>
 
-              {/* ORACLE-0 (AI Drone) */}
               <button
                 type="button"
                 onClick={() => {
@@ -662,60 +572,56 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                   setDroneQuipIdx((i) => (i === null ? 0 : (i + 1) % DRONE_QUIPS.length));
                 }}
                 className="group relative flex flex-col items-center cursor-pointer focus:outline-none"
-                title="Click ORACLE-0"
               >
                 {droneQuipIdx !== null && (
-                  <div className="mb-2 max-w-[175px] rounded-[10px] bg-[#F4F4F0] px-2.5 py-1.5 text-[10px] font-medium text-[#000000] shadow-lg">
+                  <div className="mb-2 max-w-[180px] rounded-[10px] bg-[#F2F1EC] px-2.5 py-1.5 text-[10px] font-medium text-[#141413] shadow-lg">
                     {DRONE_QUIPS[droneQuipIdx]}
                   </div>
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/assets/ai-drone-cutout.png"
-                  alt="ORACLE-0 AI drone"
-                  className="h-[140px] sm:h-[225px] w-auto group-hover:scale-105 transition-transform"
+                  alt="ORACLE-0 drone"
+                  className="cutout-grounded h-[140px] sm:h-[220px] w-auto group-hover:scale-[1.03] transition-transform"
                   draggable={false}
                 />
-                <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8E93A2]">
-                  ORACLE-0
+                <span className="mt-1 font-sans text-[10px] text-[#9A9891]">
+                  Oracle-0
                 </span>
               </button>
             </div>
 
-            {/* Wile E. Coyote Deadpan Handheld Placards (each holds full ~0.07 dwell) */}
             <div className="pointer-events-none mt-4 flex flex-col items-center">
-              <div className="h-4 w-2 bg-white/60 -mb-1" />
-              <div className="relative grid rounded-[10px] border-2 border-[#F4F4F0] bg-[#F4F4F0] px-5 sm:px-7 py-3 text-center text-[#000000] shadow-2xl w-[90vw] max-w-xl min-h-[52px] items-center">
+              <div className="relative grid rounded-[10px] border border-[#F4F2EC]/80 bg-[#F2F1EC] px-5 sm:px-7 py-3 text-center text-[#141413] shadow-2xl w-[90vw] max-w-lg min-h-[50px] items-center">
                 <motion.div
                   style={{ opacity: placard1Opacity }}
-                  className="col-start-1 row-start-1 font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.12em]"
+                  className="col-start-1 row-start-1 font-sans text-xs sm:text-sm font-medium text-[#141413]"
                 >
-                  AI PROMISED MAGIC. MYTHOLOGY WARNED US.
+                  Every shortcut asks for rent later.
                 </motion.div>
                 <motion.div
                   style={{ opacity: placard2Opacity }}
-                  className="col-start-1 row-start-1 font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.12em]"
+                  className="col-start-1 row-start-1 font-sans text-xs sm:text-sm font-medium text-[#141413]"
                 >
-                  PHYSICS DEMANDS GRAVITY.
+                  Good systems fail loudly in tests.
                 </motion.div>
                 <motion.div
                   style={{ opacity: placard3Opacity }}
-                  className="col-start-1 row-start-1 font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.12em]"
+                  className="col-start-1 row-start-1 font-sans text-xs sm:text-sm font-medium text-[#141413]"
                 >
-                  I JUST ENGINEER SYSTEMS THAT ACTUALLY{" "}
-                  <span className="whitespace-nowrap">HOLD. ↓</span>
+                  Scroll on. Notes about the build wait <span className="whitespace-nowrap">below. ↓</span>
                 </motion.div>
               </div>
-              <div className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-[#8E93A2]">
-                Click any character for a joke
+              <div className="mt-2 font-sans text-[10px] text-[#9A9891]">
+                Tap any figure for a field note
               </div>
             </div>
           </motion.div>
 
-          {/* 4-Beat Monochrome Progress Scrubber (left below lg to guarantee clearance from Skip pill) */}
+          {/* Quiet 4-beat scrubber */}
           <nav
-            aria-label="Intermission beat scrubber"
-            className="absolute bottom-7 left-5 sm:bottom-8 sm:left-10 lg:left-1/2 lg:-translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/18 bg-black/70 px-3 py-1.5 backdrop-blur-md"
+            aria-label="Intermission chapters"
+            className="absolute bottom-7 left-5 sm:bottom-8 sm:left-10 lg:left-1/2 lg:-translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full border border-[#F4F2EC]/14 bg-[#0A0A0B]/70 px-3 py-1.5 backdrop-blur-md"
           >
             {BEAT_STOPS.map((beat, idx) => {
               const active = idx === activeBeatIdx;
@@ -725,30 +631,22 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                   type="button"
                   aria-label={beat.label}
                   onClick={() => jumpToBeat(beat.progress)}
-                  className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[9px] tracking-[0.16em] transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#F4F4F0] text-[#000000] font-bold"
-                      : "text-[#8E93A2] hover:text-[#F4F4F0]"
+                  className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[9px] transition-colors cursor-pointer ${
+                    active ? "bg-[#F2F1EC] text-[#141413] font-medium" : "text-[#9A9891] hover:text-[#F4F2EC]"
                   }`}
                 >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      active ? "bg-[#000000]" : "bg-white/35"
-                    }`}
-                  />
-                  <span>{beat.id}</span>
+                  {beat.id}
                 </button>
               );
             })}
-            <div className="hidden lg:block relative ml-1 h-px w-12 bg-white/20 overflow-hidden">
+            <div className="hidden lg:block relative ml-1 h-px w-10 bg-[#F4F2EC]/18 overflow-hidden">
               <motion.div
                 style={{ scaleX: railProgressScale, transformOrigin: "left" }}
-                className="h-full w-full bg-[#F4F4F0]"
+                className="h-full w-full bg-[#F4F2EC]"
               />
             </div>
           </nav>
 
-          {/* Skip Intermission Pill */}
           <div className="absolute bottom-6 right-5 sm:bottom-8 sm:right-10 z-30">
             <button
               type="button"
@@ -756,9 +654,9 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                 studioAudio.playClick();
                 onSkip();
               }}
-              className="mono-pill-dark inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/75 px-4 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#F4F4F0] backdrop-blur-md cursor-pointer"
+              className="mono-pill-dark min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[#F4F2EC]/20 bg-[#0A0A0B]/75 px-4 font-sans text-xs font-medium text-[#F4F2EC] backdrop-blur-md cursor-pointer"
             >
-              Skip <span className="hidden sm:inline">Intermission</span> <ArrowDown className="h-3 w-3" />
+              Skip <ArrowDown className="h-3.5 w-3.5" />
             </button>
           </div>
         </motion.div>

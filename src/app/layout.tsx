@@ -1,10 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import { Instrument_Serif, IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -16,7 +24,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#0A0A0B",
   width: "device-width",
   initialScale: 1,
 };
@@ -39,24 +47,24 @@ function resolveSiteUrl(): URL {
 export const metadata: Metadata = {
   metadataBase: resolveSiteUrl(),
   title: {
-    default: "Ashutosh Swain — Full-Stack & AI Systems",
+    default: "Ashutosh Swain — Full-Stack & Retrieval Systems",
     template: "%s — Ashutosh Swain",
   },
   description:
-    "Full-Stack Engineer & AI Systems Builder based in Bhubaneswar, India. Interactive monochrome 3D experience featuring TradeOS, Veritas Policy Agent, Vortexx Ops, and HRMS Platform.",
+    "Software engineer in Bhubaneswar building commercial billing backends, hybrid policy retrieval, and internal operations tools with TypeScript, Python, and PostgreSQL.",
   openGraph: {
-    title: "Ashutosh Swain — Full-Stack & AI Systems",
+    title: "Ashutosh Swain — Full-Stack & Retrieval Systems",
     description:
-      "Production systems for commercial operations, hybrid retrieval AI, and real-time client ops — built with TypeScript, Python, PostgreSQL, and Docker.",
+      "Selected work by Ashutosh Swain: TradeOS, Veritas Policy Agent, Vortexx Ops, and HRMS Platform.",
     type: "website",
     locale: "en_US",
     siteName: "Ashutosh Swain",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ashutosh Swain — Full-Stack & AI Systems",
+    title: "Ashutosh Swain — Full-Stack & Retrieval Systems",
     description:
-      "Interactive monochrome 3D portfolio featuring TradeOS, Veritas Policy Agent, Vortexx Ops, and HRMS Platform.",
+      "Selected work by Ashutosh Swain: TradeOS, Veritas Policy Agent, Vortexx Ops, and HRMS Platform.",
   },
 };
 
@@ -66,9 +74,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${ibmPlexMono.variable}`}>
-      <body className="font-sans antialiased bg-[#000000] text-[#FFFFFF] selection:bg-[#FFFFFF] selection:text-[#000000]">
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${ibmPlexMono.variable}`}
+    >
+      <body className="font-sans antialiased bg-[#0A0A0B] text-[#F4F2EC] selection:bg-[#F4F2EC] selection:text-[#0A0A0B]">
         {children}
+        {/* Subtle static paper/film grain (2.5% opacity, zero animation cost) */}
+        <div aria-hidden="true" className="editorial-grain" />
       </body>
     </html>
   );

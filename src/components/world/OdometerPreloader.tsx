@@ -28,7 +28,7 @@ export function OdometerPreloader({
     let finishTimer = 0;
     const interval = window.setInterval(() => {
       const ceiling = sceneReady ? 100 : 88;
-      const step = sceneReady ? 10 : current < 60 ? 6 : 3;
+      const step = sceneReady ? 11 : current < 60 ? 6 : 3;
       current = Math.min(ceiling, current + step);
       setProgress(current);
 
@@ -37,15 +37,15 @@ export function OdometerPreloader({
         finishTimer = window.setTimeout(() => {
           setVisible(false);
           onComplete();
-        }, 220);
+        }, 200);
       }
-    }, 32);
+    }, 30);
 
     const safetyTimer = window.setTimeout(() => {
       setProgress(100);
       setVisible(false);
       onComplete();
-    }, 2500);
+    }, 2400);
 
     return () => {
       window.clearInterval(interval);
@@ -62,47 +62,35 @@ export function OdometerPreloader({
         <motion.div
           initial={{ y: 0 }}
           exit={{ y: "-100%" }}
-          transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col justify-between bg-[#000000] text-[#FFFFFF] p-6 sm:p-10 select-none"
-          aria-label="Loading cinematic space experience"
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col justify-between bg-[#0A0A0B] text-[#F4F2EC] p-6 sm:p-10 select-none"
+          aria-label="Loading portfolio"
         >
-          <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[#8E93A2]">
-            <span className="inline-flex items-center gap-3">
-              <span className="text-[#FFFFFF]">+</span>
-              <span>ASHUTOSH SWAIN</span>
-            </span>
-            <span className="inline-flex items-center gap-3">
-              <span className="hidden sm:inline">20.2961° N · 85.8245° E</span>
-              <span className="text-[#FFFFFF]">+</span>
-            </span>
+          <div className="flex items-center justify-between font-sans text-xs text-[#9A9891]">
+            <span>Ashutosh Swain</span>
+            <span>Bhubaneswar</span>
           </div>
 
           <div className="flex flex-col items-center justify-center gap-4">
-            <div className="flex items-baseline gap-1 font-mono font-semibold tabular-nums tracking-tighter leading-none text-[clamp(4.5rem,16vw,11rem)] text-[#FFFFFF]">
+            <div className="flex items-baseline gap-1 font-mono font-medium tabular-nums tracking-tighter leading-none text-[clamp(4.5rem,15vw,10rem)] text-[#F4F2EC]">
               <span>{formatted}</span>
-              <span className="text-[clamp(1.2rem,3vw,2.2rem)] text-[#8E93A2]">%</span>
+              <span className="text-[clamp(1.2rem,3vw,2rem)] text-[#9A9891]">%</span>
             </div>
-            <div className="h-px w-48 sm:w-64 bg-white/15 overflow-hidden">
+            <div className="h-px w-44 sm:w-56 bg-[#F4F2EC]/14 overflow-hidden">
               <motion.div
-                className="h-full bg-[#FFFFFF]"
+                className="h-full bg-[#F4F2EC]"
                 style={{ width: `${progress}%` }}
                 transition={{ duration: 0.12 }}
               />
             </div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#8E93A2]">
-              {sceneReady ? "INITIALIZING LAUNCH TELEMETRY" : "PREPARING ORBITAL STAGE"}
+            <div className="font-sans text-xs text-[#9A9891]">
+              Loading scene
             </div>
           </div>
 
-          <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[#8E93A2]">
-            <span className="inline-flex items-center gap-3">
-              <span className="text-[#FFFFFF]">+</span>
-              <span>EARTH → ORBIT</span>
-            </span>
-            <span className="inline-flex items-center gap-3">
-              <span>FULL-STACK &amp; AI</span>
-              <span className="text-[#FFFFFF]">+</span>
-            </span>
+          <div className="flex items-center justify-between font-mono text-[11px] text-[#9A9891]">
+            <span>Full-stack &amp; retrieval</span>
+            <span>2026</span>
           </div>
         </motion.div>
       )}

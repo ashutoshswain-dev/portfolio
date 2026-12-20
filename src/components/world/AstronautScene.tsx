@@ -1175,10 +1175,10 @@ function Rig({
   const timeScale = useRef(1);
   const [loadShuttle, setLoadShuttle] = useState(false);
   const shuttleQueuedRef = useRef(false);
-  const bgColor = useMemo(() => new THREE.Color("#0b0d12"), []);
-  const twilightCol = useMemo(() => new THREE.Color("#141822"), []);
-  const voidCol = useMemo(() => new THREE.Color("#000000"), []);
-  const alabasterCol = useMemo(() => new THREE.Color("#F0F1FA"), []);
+  const bgColor = useMemo(() => new THREE.Color("#141311"), []);
+  const twilightCol = useMemo(() => new THREE.Color("#151412"), []);
+  const voidCol = useMemo(() => new THREE.Color("#0A0A0B"), []);
+  const alabasterCol = useMemo(() => new THREE.Color("#F2F1EC"), []);
 
   // Defer shuttle GLB fetch until browser is idle after initial mount (preloader/Rocket paint first)
   useEffect(() => {
@@ -1340,7 +1340,7 @@ export default function AstronautScene({
       camera={{ position: [0, 0, 5.2], fov: 46, near: 0.1, far: 140 }}
       gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
       onCreated={({ gl }) => {
-        gl.setClearColor("#141822", 1);
+        gl.setClearColor("#151412", 1);
       }}
     >
       <Rig progressRef={progressRef} holdingRef={holdingRef} dragThrustRef={dragThrustRef} />

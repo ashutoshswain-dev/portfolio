@@ -36,8 +36,8 @@ export default async function ProjectCaseStudyPage({
   const prevProject = PROJECTS[(currentIdx - 1 + PROJECTS.length) % PROJECTS.length]!;
 
   return (
-    <div className="min-h-screen bg-[#000000] text-[#FFFFFF]">
-      <header className="sticky top-0 z-30 border-b border-white/12 bg-[#000000]/88 backdrop-blur-md">
+    <div className="min-h-screen bg-[#0A0A0B] text-[#F4F2EC]">
+      <header className="sticky top-0 z-30 border-b border-[#F4F2EC]/12 bg-[#0A0A0B]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
           <Link
             href="/#work"
