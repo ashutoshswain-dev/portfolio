@@ -52,21 +52,33 @@ html::-webkit-scrollbar-thumb:hover {
   background-color: rgba(244, 242, 236, 0.38);
 }
 
-/* Subtle non-animated film/paper grain overlay */
+/* Static pre-rendered grain tile PNG (zero live SVG feTurbulence; hidden on touch devices) */
 .editorial-grain {
   position: fixed;
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.026;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.032;
+  background-image: url("/assets/grain-tile.png");
   background-repeat: repeat;
-  background-size: 200px 200px;
+  background-size: 96px 96px;
 }
 
-/* Gentle contrast/saturation harmonization so cutouts sit inside warm lighting */
+@media (pointer: coarse), (hover: none) {
+  .editorial-grain {
+    display: none;
+  }
+}
+
+/* Gentle contrast/drop-shadow harmonization on desktop fine-pointer GPUs only */
 .cutout-grounded {
-  filter: contrast(1.03) saturate(0.92) drop-shadow(0 18px 28px rgba(0, 0, 0, 0.44));
+  filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cutout-grounded {
+    filter: contrast(1.03) saturate(0.92) drop-shadow(0 18px 28px rgba(0, 0, 0, 0.44));
+  }
 }
 
 /* Crisp monochrome keyboard focus rings */

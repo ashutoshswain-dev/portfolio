@@ -61,15 +61,19 @@ interface CosmicVahanaIntermissionProps {
 
 export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const pctLabelRef = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const passFired = useRef({ surya: false, race: false, disbelief: false });
 
-  const [pct, setPct] = useState(0);
+  const [activeBeatIdx, setActiveBeatIdx] = useState(0);
+  const [isBeat3Active, setIsBeat3Active] = useState(false);
+  const [isBeat4Active, setIsBeat4Active] = useState(false);
+  const [suryaOutpaced, setSuryaOutpaced] = useState(false);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false });
   const [logged, setLogged] = useState<string[]>([]);
   const [quipIdx, setQuipIdx] = useState<number | null>(null);
 
-  // Direct scrollYProgress — Lenis provides smooth inertia (no double-dampening)
+  // Direct scrollYProgress — zero double-dampening, zero continuous React setState!
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -77,7 +81,19 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const p = Math.max(0, Math.min(1, v));
-    setPct(Math.round(p * 100));
+    const rounded = Math.round(p * 100);
+    if (pctLabelRef.current) {
+      pctLabelRef.current.textContent = `${String(rounded).padStart(3, "0")}%`;
+    }
+
+    const nextBeat = rounded < 26 ? 0 : rounded < 55 ? 1 : rounded < 72 ? 2 : 3;
+    setActiveBeatIdx((prev) => (prev === nextBeat ? prev : nextBeat));
+    const nextB3 = rounded >= 55 && rounded <= 72;
+    setIsBeat3Active((prev) => (prev === nextB3 ? prev : nextB3));
+    const nextB4 = rounded >= 72 && rounded <= 93;
+    setIsBeat4Active((prev) => (prev === nextB4 ? prev : nextB4));
+    const nextOut = rounded > 15;
+    setSuryaOutpaced((prev) => (prev === nextOut ? prev : nextOut));
 
     if (p > 0.13 && !passFired.current.surya) {
       passFired.current.surya = true;
@@ -101,20 +117,7 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
     }
   });
 
-  const irisClip = useTransform(scrollYProgress, (v) => {
-    if (v < 0.065) {
-      const t = Math.max(0, v) / 0.065;
-      const eased = t * t * (3 - 2 * t);
-      return `circle(${(4 + eased * 146).toFixed(1)}% at 50% 50%)`;
-    }
-    if (v > 0.93) {
-      const t = Math.min(1, (v - 0.93) / 0.07);
-      const eased = t * t * (3 - 2 * t);
-      return `circle(${Math.max(0, 150 - eased * 150).toFixed(1)}% at 50% 50%)`;
-    }
-    return "circle(150% at 50% 50%)";
-  });
-
+  const curtainOpacity = useTransform(scrollYProgress, [0, 0.065, 0.93, 1], [1, 0, 0, 1]);
   const ringScale = useTransform(scrollYProgress, [0, 0.065, 0.93, 1], [0.62, 1, 1, 0.3]);
 
   const stageShakeX = useTransform(
@@ -149,10 +152,6 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
   const placard2Opacity = useTransform(scrollYProgress, [0.79, 0.796, 0.854, 0.86], [0, 1, 1, 0]);
   const placard3Opacity = useTransform(scrollYProgress, [0.862, 0.868, 0.922, 0.932], [0, 1, 1, 0]);
   const railProgressScale = useTransform(scrollYProgress, [0.06, 0.93], [0, 1]);
-
-  const activeBeatIdx = pct < 26 ? 0 : pct < 55 ? 1 : pct < 72 ? 2 : 3;
-  const isBeat3Active = pct >= 55 && pct <= 72;
-  const isBeat4Active = pct >= 72 && pct <= 93;
 
   const jumpToBeat = useCallback((progress: number) => {
     const el = sectionRef.current;
@@ -206,11 +205,16 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#F2F1EC]">
         <motion.div
-          style={{ clipPath: irisClip, x: stageShakeX, y: stageShakeY }}
+          style={{ x: stageShakeX, y: stageShakeY }}
           onPointerMove={handleMove}
           onPointerLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
           className="relative h-full w-full bg-[#0A0A0B] text-[#F4F2EC] overflow-hidden select-none"
         >
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: curtainOpacity }}
+            className="pointer-events-none absolute inset-0 z-40 bg-[#F2F1EC]"
+          />
           <motion.div
             style={{ scale: ringScale }}
             className="pointer-events-none absolute inset-0 flex items-center justify-center"
@@ -234,8 +238,8 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             <span className="font-serif italic text-sm text-[#E5C886]/90">
               The Celestial Race
             </span>
-            <span className="hidden sm:inline font-mono text-[10px] text-[#9A9891] tabular-nums">
-              {String(pct).padStart(3, "0")}%
+            <span ref={pctLabelRef} className="hidden sm:inline font-mono text-[10px] text-[#9A9891] tabular-nums">
+              000%
             </span>
           </div>
 
@@ -257,14 +261,16 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             <div className="relative z-20 flex flex-col items-center sm:items-start gap-2.5 max-w-[220px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/astronaut-cutout.png"
+                src="/assets/astronaut-cutout.png?v=3"
                 alt="Astronaut checking speed reading"
+                decoding="async"
+                loading="lazy"
                 className="cutout-grounded h-[185px] sm:h-[290px] w-auto"
                 draggable={false}
               />
               <div className="rounded-[10px] border border-[#E5C886]/40 bg-[#121214]/90 px-3 py-1.5 font-mono text-[10px]">
                 <span className="text-[#E5C886]">
-                  {pct > 15 ? "Outpaced." : "Mach 25"}
+                  {suryaOutpaced ? "Outpaced." : "Mach 25"}
                 </span>
               </div>
             </div>
@@ -279,8 +285,10 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/vahana-surya-cutout.png"
+                src="/assets/vahana-surya-cutout.png?v=3"
                 alt="Surya Dev on Seven-Horse Solar Chariot"
+                decoding="async"
+                loading="lazy"
                 className="w-full h-auto"
                 draggable={false}
               />
@@ -298,8 +306,10 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/vahana-kartikeya-cutout.png"
+                src="/assets/vahana-kartikeya-cutout.png?v=3"
                 alt="Lord Kartikeya on Mayura"
+                decoding="async"
+                loading="lazy"
                 className="w-full h-auto"
                 draggable={false}
               />
@@ -311,8 +321,10 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/vahana-vishnu-cutout.png"
+                src="/assets/vahana-vishnu-cutout.png?v=3"
                 alt="Lord Vishnu on Garuda"
+                decoding="async"
+                loading="lazy"
                 className="w-full h-auto"
                 draggable={false}
               />
@@ -324,8 +336,10 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/vahana-ganesha-cutout.png"
+                src="/assets/vahana-ganesha-cutout.png?v=3"
                 alt="Lord Ganesha on Mushika"
+                decoding="async"
+                loading="lazy"
                 className="w-full h-auto"
                 draggable={false}
               />
@@ -337,8 +351,10 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/astronaut-blown-cutout.png"
+                src="/assets/astronaut-blown-cutout.png?v=3"
                 alt="Astronaut swept backward by slipstream"
+                decoding="async"
+                loading="lazy"
                 className="cutout-grounded h-[195px] sm:h-[300px] w-auto"
                 draggable={false}
               />
@@ -386,8 +402,10 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
             <div className="pointer-events-none flex flex-col items-center gap-3 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/astronaut-cutout.png"
+                src="/assets/astronaut-cutout.png?v=3"
                 alt="Astronaut recovering in silence"
+                decoding="async"
+                loading="lazy"
                 className="cutout-grounded h-[215px] sm:h-[285px] w-auto"
                 draggable={false}
               />
@@ -419,8 +437,10 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
               )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/astronaut-cutout.png"
+                src="/assets/astronaut-cutout.png?v=3"
                 alt="Astronaut"
+                decoding="async"
+                loading="lazy"
                 className="cutout-grounded h-[205px] sm:h-[290px] w-auto group-hover:scale-[1.03] transition-transform"
                 draggable={false}
               />
@@ -456,7 +476,7 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
           {/* Quiet 4-beat scrubber */}
           <nav
             aria-label="Celestial race beats"
-            className="absolute bottom-7 left-5 sm:bottom-8 sm:left-10 lg:left-1/2 lg:-translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full border border-[#E5C886]/25 bg-[#0A0A0B]/70 px-3 py-1.5 backdrop-blur-md"
+            className="absolute bottom-7 left-5 sm:bottom-8 sm:left-10 lg:left-1/2 lg:-translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full border border-[#E5C886]/25 bg-[#0A0A0B]/92 md:bg-[#0A0A0B]/70 md:backdrop-blur-md px-3 py-1.5"
           >
             {VAHANA_STOPS.map((stop, idx) => {
               const active = idx === activeBeatIdx;
@@ -489,7 +509,7 @@ export function CosmicVahanaIntermission({ onSkip }: CosmicVahanaIntermissionPro
                 studioAudio.playClick();
                 onSkip();
               }}
-              className="mono-pill-dark min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[#E5C886]/38 bg-[#0A0A0B]/75 px-4 font-sans text-xs font-medium text-[#F4F2EC] backdrop-blur-md cursor-pointer"
+              className="mono-pill-dark min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[#E5C886]/38 bg-[#0A0A0B]/92 md:bg-[#0A0A0B]/75 md:backdrop-blur-md px-4 font-sans text-xs font-medium text-[#F4F2EC] cursor-pointer"
             >
               Skip <ArrowDown className="h-3.5 w-3.5" />
             </button>

@@ -51,8 +51,8 @@ export function TopBar({
   const wordmarkClass = isDark ? "text-[#F4F2EC]" : "text-[#141413]";
   const chapterClass = isDark ? "text-[#9A9891]" : "text-[#5B5954]";
   const primaryPill = isDark
-    ? "border-[#F4F2EC]/20 bg-[#121214]/75 text-[#F4F2EC] mono-pill-dark"
-    : "border-[#141413]/14 bg-[#FAF9F5]/85 text-[#141413] mono-pill-light";
+    ? "border-[#F4F2EC]/20 bg-[#121214]/94 md:bg-[#121214]/75 text-[#F4F2EC] mono-pill-dark"
+    : "border-[#141413]/14 bg-[#FAF9F5]/95 md:bg-[#FAF9F5]/85 text-[#141413] mono-pill-light";
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -85,7 +85,7 @@ export function TopBar({
       <header className="fixed inset-x-0 top-0 z-40 px-4 sm:px-6 lg:px-10 pt-4 pointer-events-none">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 sm:gap-4">
           {/* Left: Quiet name mark + single section word on lg+ */}
-          <div className={`pointer-events-auto shrink-0 inline-flex items-center rounded-full border backdrop-blur-md transition-colors ${primaryPill}`}>
+          <div className={`pointer-events-auto shrink-0 inline-flex items-center rounded-full border md:backdrop-blur-md transition-colors ${primaryPill}`}>
             <button
               type="button"
               onClick={() => handleNav("top")}
@@ -107,7 +107,7 @@ export function TopBar({
                 studioAudio.playClick();
                 onOpenContact();
               }}
-              className={`shrink-0 whitespace-nowrap min-h-[44px] inline-flex items-center rounded-full border px-4 font-sans text-xs sm:text-[13px] font-medium backdrop-blur-md cursor-pointer ${primaryPill}`}
+              className={`shrink-0 whitespace-nowrap min-h-[44px] inline-flex items-center rounded-full border px-4 font-sans text-xs sm:text-[13px] font-medium md:backdrop-blur-md cursor-pointer ${primaryPill}`}
             >
               Contact
             </button>
@@ -120,7 +120,7 @@ export function TopBar({
               }}
               aria-expanded={menuOpen}
               aria-label="Toggle studio menu"
-              className={`shrink-0 whitespace-nowrap min-h-[44px] inline-flex items-center rounded-full border px-4 font-sans text-xs sm:text-[13px] font-medium backdrop-blur-md cursor-pointer ${primaryPill}`}
+              className={`shrink-0 whitespace-nowrap min-h-[44px] inline-flex items-center rounded-full border px-4 font-sans text-xs sm:text-[13px] font-medium md:backdrop-blur-md cursor-pointer ${primaryPill}`}
             >
               {menuOpen ? "Close" : "Menu"}
             </button>

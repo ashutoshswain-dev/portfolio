@@ -204,7 +204,7 @@ export function AstronautIntro({
           style={{ opacity: beat0Opacity }}
           className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 sm:px-12 pt-28 sm:pt-32 pb-6 sm:pb-10"
         >
-          <div className="max-w-xs sm:max-w-sm lg:max-w-lg rounded-[14px] sm:rounded-none bg-[#0A0A0B]/60 sm:bg-transparent backdrop-blur-[2px] sm:backdrop-blur-none p-3.5 sm:p-0 border border-[#F4F2EC]/10 sm:border-0">
+          <div className="max-w-xs sm:max-w-sm lg:max-w-lg rounded-[14px] sm:rounded-none bg-[#0A0A0B]/88 sm:bg-transparent p-3.5 sm:p-0 border border-[#F4F2EC]/12 sm:border-0">
             <p className="font-sans text-xs text-[#9A9891]">
               {OWNER.location}
             </p>
@@ -270,7 +270,7 @@ export function AstronautIntro({
         </motion.div>
 
         {holding && (
-          <div className="pointer-events-none absolute left-1/2 top-20 -translate-x-1/2 z-30 rounded-full border border-[#F4F2EC]/25 bg-[#0A0A0B]/80 px-4 py-1.5 font-mono text-[11px] text-[#F4F2EC] backdrop-blur-md">
+          <div className="pointer-events-none absolute left-1/2 top-20 -translate-x-1/2 z-30 rounded-full border border-[#F4F2EC]/25 bg-[#0A0A0B]/92 md:bg-[#0A0A0B]/80 md:backdrop-blur-md px-4 py-1.5 font-mono text-[11px] text-[#F4F2EC]">
             0.15× speed
           </div>
         )}
@@ -284,7 +284,7 @@ export function AstronautIntro({
               studioAudio.playClick();
               onSkipToWork();
             }}
-            className="mono-pill-dark min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#F4F2EC]/22 bg-[#0A0A0B]/70 px-4 font-sans text-xs font-medium text-[#F4F2EC] backdrop-blur-md cursor-pointer"
+            className="mono-pill-dark min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#F4F2EC]/22 bg-[#0A0A0B]/92 md:bg-[#0A0A0B]/70 md:backdrop-blur-md px-4 font-sans text-xs font-medium text-[#F4F2EC] cursor-pointer"
           >
             Skip to work <ArrowDown className="h-3.5 w-3.5" />
           </button>

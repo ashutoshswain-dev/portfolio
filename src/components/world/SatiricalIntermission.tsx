@@ -80,10 +80,13 @@ interface SatiricalIntermissionProps {
 
 export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const pctLabelRef = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const anvilFired = useRef(false);
 
-  const [pct, setPct] = useState(0);
+  const [activeBeatIdx, setActiveBeatIdx] = useState(0);
+  const [isBeat3Active, setIsBeat3Active] = useState(false);
+  const [isBeat4Active, setIsBeat4Active] = useState(false);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false });
   const [discovered, setDiscovered] = useState<string[]>([]);
   const [bugCaught, setBugCaught] = useState(false);
@@ -93,7 +96,7 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
   const [catQuipIdx, setCatQuipIdx] = useState<number | null>(null);
   const [droneQuipIdx, setDroneQuipIdx] = useState<number | null>(null);
 
-  // Direct scrollYProgress — Lenis handles smooth inertia (no double-dampening)
+  // Direct scrollYProgress — zero double-dampening, zero continuous React setState!
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -101,7 +104,17 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const p = Math.max(0, Math.min(1, v));
-    setPct(Math.round(p * 100));
+    const rounded = Math.round(p * 100);
+    if (pctLabelRef.current) {
+      pctLabelRef.current.textContent = `${String(rounded).padStart(3, "0")}%`;
+    }
+
+    const nextBeat = rounded < 26 ? 0 : rounded < 51 ? 1 : rounded < 69 ? 2 : 3;
+    setActiveBeatIdx((prev) => (prev === nextBeat ? prev : nextBeat));
+    const nextB3 = rounded >= 51 && rounded <= 69;
+    setIsBeat3Active((prev) => (prev === nextB3 ? prev : nextB3));
+    const nextB4 = rounded >= 69 && rounded <= 93;
+    setIsBeat4Active((prev) => (prev === nextB4 ? prev : nextB4));
 
     if (p >= 0.45 && p < 0.49 && !anvilFired.current) {
       anvilFired.current = true;
@@ -111,21 +124,9 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
     }
   });
 
-  const irisClip = useTransform(scrollYProgress, (v) => {
-    if (v < 0.065) {
-      const t = Math.max(0, v) / 0.065;
-      const eased = t * t * (3 - 2 * t);
-      return `circle(${(4 + eased * 146).toFixed(1)}% at 50% 50%)`;
-    }
-    if (v > 0.93) {
-      const t = Math.min(1, (v - 0.93) / 0.07);
-      const eased = t * t * (3 - 2 * t);
-      return `circle(${Math.max(0, 150 - eased * 150).toFixed(1)}% at 50% 50%)`;
-    }
-    return "circle(150% at 50% 50%)";
-  });
-
-  const ringScale = useTransform(scrollYProgress, [0, 0.065, 0.93, 1], [0.6, 1, 1, 0.3]);
+  // Pure GPU-composited aperture fade + ring scale (replaces costly per-frame clip-path repaint!)
+  const curtainOpacity = useTransform(scrollYProgress, [0, 0.065, 0.93, 1], [1, 0, 0, 1]);
+  const ringScale = useTransform(scrollYProgress, [0, 0.065, 0.93, 1], [0.55, 1, 1, 0.32]);
 
   // Subtle reversible shake right at the anvil drop (0.445-0.485)
   const stageShakeX = useTransform(
@@ -174,10 +175,6 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
   const placard2Opacity = useTransform(scrollYProgress, [0.774, 0.784, 0.838, 0.848], [0, 1, 1, 0]);
   const placard3Opacity = useTransform(scrollYProgress, [0.854, 0.864, 0.918, 0.932], [0, 1, 1, 0]);
   const railProgressScale = useTransform(scrollYProgress, [0.06, 0.93], [0, 1]);
-
-  const activeBeatIdx = pct < 26 ? 0 : pct < 51 ? 1 : pct < 69 ? 2 : 3;
-  const isBeat3Active = pct >= 51 && pct <= 69;
-  const isBeat4Active = pct >= 69 && pct <= 93;
 
   const jumpToBeat = useCallback((progress: number) => {
     const el = sectionRef.current;
@@ -253,11 +250,17 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#F2F1EC]">
         <motion.div
-          style={{ clipPath: irisClip, x: stageShakeX, y: stageShakeY }}
+          style={{ x: stageShakeX, y: stageShakeY }}
           onPointerMove={handleStageMove}
           onPointerLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
           className="relative h-full w-full bg-[#0A0A0B] text-[#F4F2EC] overflow-hidden select-none"
         >
+          {/* GPU-composited warm paper curtain for iris-in/out */}
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: curtainOpacity }}
+            className="pointer-events-none absolute inset-0 z-40 bg-[#F2F1EC]"
+          />
           {/* Quiet concentric rings */}
           <motion.div
             style={{ scale: ringScale }}
@@ -281,7 +284,7 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
           {/* Minimal caption */}
           <div className="pointer-events-none absolute inset-x-5 sm:inset-x-10 top-20 flex items-center justify-between font-mono text-[10px] text-[#9A9891]">
             <span>Field notes · real bugs from this build</span>
-            <span className="hidden sm:inline tabular-nums">{String(pct).padStart(3, "0")}%</span>
+            <span ref={pctLabelRef} className="hidden sm:inline tabular-nums">000%</span>
           </div>
 
           {/* 5 Hidden field-note discoveries (quiet dots until revealed) */}
@@ -353,8 +356,10 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/astronaut-cutout.png"
+                src="/assets/astronaut-cutout.png?v=3"
                 alt="Astronaut holding scope crate"
+                decoding="async"
+                loading="lazy"
                 className="cutout-grounded h-[215px] w-auto"
                 draggable={false}
               />
@@ -370,8 +375,10 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/space-cat-cutout.png"
+                src="/assets/space-cat-cutout.png?v=3"
                 alt="Space cat holding coffee"
+                decoding="async"
+                loading="lazy"
                 className="cutout-grounded h-[135px] sm:h-[170px] mx-auto w-auto"
                 draggable={false}
               />
@@ -396,8 +403,10 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
           >
             <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-7 sm:-translate-y-12">
               <motion.img
-                src="/assets/ai-drone-cutout.png"
+                src="/assets/ai-drone-cutout.png?v=3"
                 alt="ORACLE-0 astrolabe drone"
+                decoding="async"
+                loading="lazy"
                 style={{ rotate: droneTilt }}
                 className="cutout-grounded h-[160px] sm:h-[220px] w-auto"
                 draggable={false}
@@ -434,8 +443,10 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
 
               <div className="relative flex items-center justify-center">
                 <motion.img
-                  src="/assets/astronaut-cutout.png"
+                  src="/assets/astronaut-cutout.png?v=3"
                   alt="Astronaut stepping aside"
+                  decoding="async"
+                  loading="lazy"
                   style={{ x: beat2AstroX, rotate: beat2AstroRotate }}
                   className="cutout-grounded relative z-10 h-[115px] sm:h-[155px] w-auto"
                   draggable={false}
@@ -530,8 +541,10 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/space-cat-cutout.png"
+                  src="/assets/space-cat-cutout.png?v=3"
                   alt="Schrödinger the space cat"
+                  decoding="async"
+                  loading="lazy"
                   className="cutout-grounded h-[145px] sm:h-[230px] w-auto group-hover:scale-[1.03] transition-transform"
                   draggable={false}
                 />
@@ -555,8 +568,10 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/astronaut-cutout.png"
+                  src="/assets/astronaut-cutout.png?v=3"
                   alt="Astronaut"
+                  decoding="async"
+                  loading="lazy"
                   className="cutout-grounded h-[185px] sm:h-[280px] w-auto group-hover:scale-[1.03] transition-transform"
                   draggable={false}
                 />
@@ -580,8 +595,10 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/ai-drone-cutout.png"
+                  src="/assets/ai-drone-cutout.png?v=3"
                   alt="ORACLE-0 drone"
+                  decoding="async"
+                  loading="lazy"
                   className="cutout-grounded h-[140px] sm:h-[220px] w-auto group-hover:scale-[1.03] transition-transform"
                   draggable={false}
                 />
@@ -621,7 +638,7 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
           {/* Quiet 4-beat scrubber */}
           <nav
             aria-label="Intermission chapters"
-            className="absolute bottom-7 left-5 sm:bottom-8 sm:left-10 lg:left-1/2 lg:-translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full border border-[#F4F2EC]/14 bg-[#0A0A0B]/70 px-3 py-1.5 backdrop-blur-md"
+            className="absolute bottom-7 left-5 sm:bottom-8 sm:left-10 lg:left-1/2 lg:-translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full border border-[#F4F2EC]/14 bg-[#0A0A0B]/92 md:bg-[#0A0A0B]/70 md:backdrop-blur-md px-3 py-1.5"
           >
             {BEAT_STOPS.map((beat, idx) => {
               const active = idx === activeBeatIdx;
@@ -654,7 +671,7 @@ export function SatiricalIntermission({ onSkip }: SatiricalIntermissionProps) {
                 studioAudio.playClick();
                 onSkip();
               }}
-              className="mono-pill-dark min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[#F4F2EC]/20 bg-[#0A0A0B]/75 px-4 font-sans text-xs font-medium text-[#F4F2EC] backdrop-blur-md cursor-pointer"
+              className="mono-pill-dark min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[#F4F2EC]/20 bg-[#0A0A0B]/92 md:bg-[#0A0A0B]/75 md:backdrop-blur-md px-4 font-sans text-xs font-medium text-[#F4F2EC] cursor-pointer"
             >
               Skip <ArrowDown className="h-3.5 w-3.5" />
             </button>

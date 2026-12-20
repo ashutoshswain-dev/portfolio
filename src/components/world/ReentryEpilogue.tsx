@@ -21,9 +21,9 @@ export function ReentryEpilogue({ onOpenContact, onReplayTop }: ReentryEpilogueP
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const chuteAudioFired = useRef(false);
-  const [pct, setPct] = useState(0);
+  const [e4Interactive, setE4Interactive] = useState(false);
 
-  // Direct scrollYProgress — Lenis already provides smooth inertia
+  // Direct scrollYProgress — zero double-dampening, zero continuous React setState!
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
@@ -31,7 +31,8 @@ export function ReentryEpilogue({ onOpenContact, onReplayTop }: ReentryEpilogueP
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const p = Math.max(0, Math.min(1, v));
-    setPct(Math.round(p * 100));
+    const nextInteractive = p >= 0.84;
+    setE4Interactive((prev) => (prev === nextInteractive ? prev : nextInteractive));
     if (p > 0.56 && !chuteAudioFired.current) {
       chuteAudioFired.current = true;
       studioAudio.playChuteWhoosh();
@@ -140,8 +141,10 @@ export function ReentryEpilogue({ onOpenContact, onReplayTop }: ReentryEpilogueP
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/astronaut-cutout.png"
+              src="/assets/astronaut-cutout.png?v=3"
               alt="Astronaut entering crew capsule"
+              decoding="async"
+              loading="lazy"
               className="cutout-grounded h-[215px] sm:h-[275px] w-auto select-none"
               draggable={false}
             />
@@ -161,6 +164,8 @@ export function ReentryEpilogue({ onOpenContact, onReplayTop }: ReentryEpilogueP
               <img
                 src="/assets/capsule-only-cutout.png"
                 alt="Crew capsule"
+                decoding="async"
+                loading="lazy"
                 className="cutout-grounded h-[185px] sm:h-[230px] w-auto select-none"
                 draggable={false}
               />
@@ -187,8 +192,10 @@ export function ReentryEpilogue({ onOpenContact, onReplayTop }: ReentryEpilogueP
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/capsule-parachute-cutout.png"
+              src="/assets/capsule-parachute-cutout.png?v=3"
               alt="Crew capsule descending under parachute"
+              decoding="async"
+              loading="lazy"
               className="cutout-grounded h-[340px] sm:h-[430px] w-auto select-none"
               draggable={false}
             />
@@ -227,7 +234,7 @@ export function ReentryEpilogue({ onOpenContact, onReplayTop }: ReentryEpilogueP
         <motion.div
           style={{ opacity: e4Opacity }}
           className={`absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/96 to-transparent pt-44 pb-8 px-6 sm:px-12 ${
-            pct >= 84 ? "pointer-events-auto" : "pointer-events-none"
+            e4Interactive ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
           <div className="mx-auto max-w-[1440px]">

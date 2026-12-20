@@ -84,14 +84,16 @@ const CUTOUT_FRAG = /* glsl */ `
 function TexturedNASAEarth({
   progressRef,
   clockRef,
+  isMobile,
 }: {
   progressRef: React.MutableRefObject<number>;
   clockRef: React.MutableRefObject<number>;
+  isMobile: boolean;
 }) {
   const [dayMap, cloudsMap, specMap] = useTexture([
-    "/textures/earth-day.jpg",
-    "/textures/earth-clouds.png",
-    "/textures/earth-specular.jpg",
+    "/textures/earth-day.jpg?v=3",
+    "/textures/earth-clouds.png?v=3",
+    "/textures/earth-specular.jpg?v=3",
   ]);
   const groupRef = useRef<THREE.Group>(null);
   const surfaceRef = useRef<THREE.Mesh>(null);
@@ -100,12 +102,12 @@ function TexturedNASAEarth({
   useEffect(() => {
     if (dayMap) {
       dayMap.colorSpace = THREE.SRGBColorSpace;
-      dayMap.anisotropy = 4;
+      dayMap.anisotropy = isMobile ? 1 : 4;
     }
     if (cloudsMap) {
       cloudsMap.colorSpace = THREE.SRGBColorSpace;
     }
-  }, [dayMap, cloudsMap]);
+  }, [dayMap, cloudsMap, isMobile]);
 
   useFrame(() => {
     const p = progressRef.current;
@@ -383,14 +385,16 @@ const ROCKET_PLUME_FRAG = /* glsl */ `
 function AssemblingRocket({
   progressRef,
   clockRef,
+  isMobile,
 }: {
   progressRef: React.MutableRefObject<number>;
   clockRef: React.MutableRefObject<number>;
+  isMobile: boolean;
 }) {
   const [s1, s2, s3] = useTexture([
-    "/assets/rocket-stage-1.png",
-    "/assets/rocket-stage-2.png",
-    "/assets/rocket-stage-3.png",
+    "/assets/rocket-stage-1.png?v=3",
+    "/assets/rocket-stage-2.png?v=3",
+    "/assets/rocket-stage-3.png?v=3",
   ]);
   const { pointer, size: viewportSize } = useThree();
   const groupRef = useRef<THREE.Group>(null);
@@ -437,9 +441,9 @@ function AssemblingRocket({
     [s1, s2, s3].forEach((tx) => {
       if (!tx) return;
       tx.colorSpace = THREE.SRGBColorSpace;
-      tx.anisotropy = 4;
+      tx.anisotropy = isMobile ? 1 : 4;
     });
-  }, [s1, s2, s3]);
+  }, [s1, s2, s3, isMobile]);
 
   const u1 = useMemo(() => ({ uMap: { value: s1 }, uTime: { value: 0 }, uProgress: { value: 0 }, uOpacity: { value: 1 }, uPointer: { value: new THREE.Vector2() } }), [s1]);
   const u2 = useMemo(() => ({ uMap: { value: s2 }, uTime: { value: 0 }, uProgress: { value: 0 }, uOpacity: { value: 1 }, uPointer: { value: new THREE.Vector2() } }), [s2]);
@@ -516,14 +520,14 @@ function AssemblingRocket({
     }
   });
 
-  const isMobile = viewportSize.width < 640;
+  const isNarrowPhone = viewportSize.width < 640;
   const isNarrow = viewportSize.width < 1024;
-  const height = isMobile ? 1.92 : isNarrow ? 2.48 : 2.95;
+  const height = isNarrowPhone ? 1.92 : isNarrow ? 2.48 : 2.95;
   const width = height * 0.75;
   // Pixel-exact nozzle exit fraction measured from rocket-stage-1.png (botFrac = 0.941)
   const nozzleY = (0.5 - 0.941) * height + 0.04;
-  const baseInitX = isMobile ? 0.0 : isNarrow ? 0.96 : 1.05;
-  const baseInitY = isMobile ? -0.94 : isNarrow ? -0.82 : -0.48;
+  const baseInitX = isNarrowPhone ? 0.0 : isNarrow ? 0.96 : 1.05;
+  const baseInitY = isNarrowPhone ? -0.94 : isNarrow ? -0.82 : -0.48;
 
   return (
     <group ref={groupRef} position={[baseInitX, baseInitY, 0.2]}>
@@ -700,7 +704,7 @@ function SpaceShuttleFlyby({
   holdingRef: React.MutableRefObject<boolean>;
 }) {
   const { scene } = useGLTF(SHUTTLE_URL);
-  const { pointer, size: viewportSize } = useThree();
+  const { gl, scene: threeScene, camera, pointer, size: viewportSize } = useThree();
   const groupRef = useRef<THREE.Group>(null);
   const plumeGroupRef = useRef<THREE.Group>(null);
   const plumeRefs = useRef<(THREE.Mesh | null)[]>([]);
@@ -747,9 +751,36 @@ function SpaceShuttleFlyby({
     const maxDim = Math.max(size.x, size.y, size.z) || 34;
     const scale = 6.2 / maxDim;
     clone.position.set(-center.x, -center.y, -center.z);
+    clone.updateMatrixWorld(true);
+
+    // Freeze static skeleton bone updates once (scene.glb has 0 animations & 87 SkinnedMeshes)
+    // so mobile CPUs never recompute 87 bone matrices every frame.
+    const frozenSkeletons = new Set<THREE.Skeleton>();
+    clone.traverse((obj) => {
+      if (obj instanceof THREE.SkinnedMesh && obj.skeleton && !frozenSkeletons.has(obj.skeleton)) {
+        frozenSkeletons.add(obj.skeleton);
+        obj.skeleton.update();
+        obj.skeleton.bones.forEach((b) => {
+          b.matrixAutoUpdate = false;
+        });
+        obj.skeleton.update = () => {};
+      }
+      if (obj instanceof THREE.Bone) {
+        obj.matrixAutoUpdate = false;
+      }
+    });
 
     return { cleanedScene: clone, normScale: scale };
   }, [scene]);
+
+  // Pre-warm shuttle shaders once after idle clone so first flyby frame doesn't stall
+  useEffect(() => {
+    try {
+      gl.compile(threeScene, camera);
+    } catch {
+      // Ignore compile hint errors on limited GPUs
+    }
+  }, [gl, threeScene, camera, cleanedScene]);
 
   // Exact SSME nozzle cluster positions (normalized 6.2-unit space, facing +Z aft)
   const ssmeNozzles = useMemo(
@@ -988,12 +1019,14 @@ function HeroAstronaut({
   progressRef,
   clockRef,
   dragThrustRef,
+  isMobile,
 }: {
   progressRef: React.MutableRefObject<number>;
   clockRef: React.MutableRefObject<number>;
   dragThrustRef: React.MutableRefObject<{ x: number; y: number }>;
+  isMobile: boolean;
 }) {
-  const texture = useTexture("/assets/astronaut-cutout.png");
+  const texture = useTexture("/assets/astronaut-cutout.png?v=3");
   const { pointer } = useThree();
   const groupRef = useRef<THREE.Group>(null);
   const matRef = useRef<THREE.ShaderMaterial>(null);
@@ -1013,9 +1046,9 @@ function HeroAstronaut({
 
   useEffect(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
+    texture.anisotropy = isMobile ? 1 : 4;
     texture.needsUpdate = true;
-  }, [texture]);
+  }, [texture, isMobile]);
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(0.05, rawDelta);
@@ -1071,11 +1104,19 @@ function HeroAstronaut({
   );
 }
 
-function Starfield({ clockRef }: { clockRef: React.MutableRefObject<number> }) {
+function Starfield({
+  clockRef,
+  isMobile,
+}: {
+  clockRef: React.MutableRefObject<number>;
+  isMobile: boolean;
+}) {
   const dustRef = useRef<THREE.Points>(null);
+  const starCount = isMobile ? 420 : 900;
+  const dustCount = isMobile ? 80 : 200;
   const stars = useMemo(() => {
-    const arr = new Float32Array(900 * 3);
-    for (let i = 0; i < 900; i++) {
+    const arr = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
       const r = 9 + ((i * 73) % 100) * 0.28;
       const theta = ((i * 137.5) % 360) * (Math.PI / 180);
       arr[i * 3] = Math.cos(theta) * r;
@@ -1083,16 +1124,16 @@ function Starfield({ clockRef }: { clockRef: React.MutableRefObject<number> }) {
       arr[i * 3 + 2] = -((i * 19) % 100) * 0.42 + 8;
     }
     return arr;
-  }, []);
+  }, [starCount]);
   const dust = useMemo(() => {
-    const arr = new Float32Array(200 * 3);
-    for (let i = 0; i < 200; i++) {
+    const arr = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
       arr[i * 3] = Math.sin(i * 19.3) * 7;
       arr[i * 3 + 1] = Math.cos(i * 13.7) * 4;
       arr[i * 3 + 2] = -((i * 23) % 100) * 0.24 + 3;
     }
     return arr;
-  }, []);
+  }, [dustCount]);
 
   useFrame(() => {
     if (dustRef.current) dustRef.current.rotation.z = clockRef.current * 0.015;
@@ -1165,10 +1206,12 @@ function Rig({
   progressRef,
   holdingRef,
   dragThrustRef,
+  isMobile,
 }: {
   progressRef: React.MutableRefObject<number>;
   holdingRef: React.MutableRefObject<boolean>;
   dragThrustRef: React.MutableRefObject<{ x: number; y: number }>;
+  isMobile: boolean;
 }) {
   const { camera, pointer, scene } = useThree();
   const clockRef = useRef(0);
@@ -1272,14 +1315,14 @@ function Rig({
       <pointLight position={[-5, 2, -6]} intensity={20} color="#E8ECF5" distance={26} />
       <pointLight position={[4, -2, -12]} intensity={16} color="#FFFFFF" distance={24} />
 
-      <Environment resolution={64} frames={1}>
+      <Environment resolution={isMobile ? 32 : 64} frames={1}>
         <Lightformer intensity={2.2} position={[0, 8, 2]} scale={[14, 6, 1]} color="#FFFFFF" />
         <Lightformer intensity={1.4} position={[-8, 2, 0]} scale={[8, 4, 1]} color="#E8ECF5" />
         <Lightformer intensity={1.65} position={[0, -7, 1]} scale={[14, 10, 1]} color="#C8D0E0" />
         <Lightformer intensity={0.8} position={[8, -4, -4]} scale={[10, 4, 1]} color="#8E93A2" />
       </Environment>
 
-      <Starfield clockRef={clockRef} />
+      <Starfield clockRef={clockRef} isMobile={isMobile} />
       <LaunchpadStructure progressRef={progressRef} clockRef={clockRef} />
       <SpacePlanets progressRef={progressRef} clockRef={clockRef} />
       <OrbitalSatellites progressRef={progressRef} clockRef={clockRef} />
@@ -1287,13 +1330,13 @@ function Rig({
 
       <SceneErrorBoundary label="Earth" fallback={null}>
         <Suspense fallback={null}>
-          <TexturedNASAEarth progressRef={progressRef} clockRef={clockRef} />
+          <TexturedNASAEarth progressRef={progressRef} clockRef={clockRef} isMobile={isMobile} />
         </Suspense>
       </SceneErrorBoundary>
 
       <SceneErrorBoundary label="Rocket" fallback={null}>
         <Suspense fallback={null}>
-          <AssemblingRocket progressRef={progressRef} clockRef={clockRef} />
+          <AssemblingRocket progressRef={progressRef} clockRef={clockRef} isMobile={isMobile} />
         </Suspense>
       </SceneErrorBoundary>
 
@@ -1315,6 +1358,7 @@ function Rig({
             progressRef={progressRef}
             clockRef={clockRef}
             dragThrustRef={dragThrustRef}
+            isMobile={isMobile}
           />
         </Suspense>
       </SceneErrorBoundary>
@@ -1329,6 +1373,14 @@ export default function AstronautScene({
   inView,
   onReady,
 }: AstronautSceneProps) {
+  const [isMobile] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return (
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.innerWidth < 768
+    );
+  });
+
   useEffect(() => {
     onReady();
   }, [onReady]);
@@ -1336,14 +1388,25 @@ export default function AstronautScene({
   return (
     <Canvas
       frameloop={inView ? "always" : "never"}
-      dpr={[1, 1.75]}
+      dpr={isMobile ? [1, 1.25] : [1, 1.75]}
       camera={{ position: [0, 0, 5.2], fov: 46, near: 0.1, far: 140 }}
-      gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
+      resize={{ scroll: false, debounce: { scroll: 50, resize: 140 } }}
+      gl={{
+        antialias: !isMobile,
+        powerPreference: "high-performance",
+        alpha: false,
+        stencil: false,
+      }}
       onCreated={({ gl }) => {
         gl.setClearColor("#151412", 1);
       }}
     >
-      <Rig progressRef={progressRef} holdingRef={holdingRef} dragThrustRef={dragThrustRef} />
+      <Rig
+        progressRef={progressRef}
+        holdingRef={holdingRef}
+        dragThrustRef={dragThrustRef}
+        isMobile={isMobile}
+      />
     </Canvas>
   );
 }

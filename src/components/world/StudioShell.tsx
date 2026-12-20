@@ -72,7 +72,13 @@ export function StudioShell({
 
   useEffect(() => {
     if (recruiterMode) return;
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (typeof window === "undefined") return;
+    // Keep native compositor touch scrolling on phones/tablets; smooth wheel inertia on desktop only
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isTouchDevice =
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(hover: none)").matches;
+    if (reduced || isTouchDevice) {
       return;
     }
 

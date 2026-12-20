@@ -155,7 +155,9 @@ export function GravityCanvas({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || typeof window === "undefined") return;
+    // Skip Matter.js engine & rAF completely on mobile viewports where desktop physics arena is hidden
+    if (window.innerWidth < 768) return;
 
     const width = Math.max(360, container.clientWidth);
     const height = Math.max(660, container.clientHeight);
@@ -219,11 +221,30 @@ export function GravityCanvas({
     });
 
     let rafId = 0;
+    let isVisible = false;
+    let tabHidden = document.hidden;
     let lastTime = performance.now();
     let accumulator = 0;
     const FIXED_DT = 1000 / 60;
 
+    const startLoop = () => {
+      if (rafId || !isVisible || tabHidden) return;
+      lastTime = performance.now();
+      accumulator = 0;
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const stopLoop = () => {
+      if (!rafId) return;
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
     const loop = (time: number) => {
+      if (!isVisible || tabHidden) {
+        rafId = 0;
+        return;
+      }
       const frameDelta = Math.min(48, Math.max(0, time - lastTime));
       lastTime = time;
       accumulator += frameDelta;
@@ -290,7 +311,30 @@ export function GravityCanvas({
       rafId = window.requestAnimationFrame(loop);
     };
 
-    rafId = window.requestAnimationFrame(loop);
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              if (isVisible) startLoop();
+              else stopLoop();
+            },
+            { rootMargin: "200px 0px" }
+          )
+        : null;
+    if (io) {
+      io.observe(container);
+    } else {
+      isVisible = true;
+      startLoop();
+    }
+
+    const onVisibility = () => {
+      tabHidden = document.hidden;
+      if (tabHidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     const resizeObserver = new ResizeObserver(() => {
       const newW = Math.max(360, container.clientWidth);
@@ -306,7 +350,9 @@ export function GravityCanvas({
     resizeObserver.observe(container);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       resizeObserver.disconnect();
       Matter.Composite.clear(engine.world, false);
       Matter.Engine.clear(engine);
