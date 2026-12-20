@@ -20,7 +20,8 @@ tsconfig.tsbuildinfo
 npm-debug.log*
 .DS_Store
 
-# Scratch / debug screenshots & temporary artifacts
+# Raw unoptimized source assets & scratch screenshots
+raw-assets/
 tmp/
 scratch/
 debug-*.png

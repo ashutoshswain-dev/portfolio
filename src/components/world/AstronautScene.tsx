@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, Suspense, useEffect, useMemo, useRef } from "react";
+import React, { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -15,15 +15,18 @@ interface AstronautSceneProps {
 }
 
 class SceneErrorBoundary extends Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
+  { label: string; fallback: React.ReactNode; children: React.ReactNode },
   { hasError: boolean }
 > {
-  constructor(props: { fallback: React.ReactNode; children: React.ReactNode }) {
+  constructor(props: { label: string; fallback: React.ReactNode; children: React.ReactNode }) {
     super(props);
     this.state = { hasError: false };
   }
   static getDerivedStateFromError() {
     return { hasError: true };
+  }
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error(`[AstronautScene:${this.props.label}] render error:`, error, info.componentStack);
   }
   render() {
     if (this.state.hasError) return this.props.fallback;
@@ -685,7 +688,7 @@ function OrbitalSatellites({
 }
 
 const SHUTTLE_URL = "/models/space-shuttle/scene.glb";
-useGLTF.preload(SHUTTLE_URL);
+// Deferred inside Rig after initial mount/idle so the shuttle GLB never blocks Rocket, Earth, or Astronaut paint.
 
 function SpaceShuttleFlyby({
   progressRef,
@@ -1170,16 +1173,43 @@ function Rig({
   const { camera, pointer, scene } = useThree();
   const clockRef = useRef(0);
   const timeScale = useRef(1);
+  const [loadShuttle, setLoadShuttle] = useState(false);
+  const shuttleQueuedRef = useRef(false);
   const bgColor = useMemo(() => new THREE.Color("#0b0d12"), []);
   const twilightCol = useMemo(() => new THREE.Color("#141822"), []);
   const voidCol = useMemo(() => new THREE.Color("#000000"), []);
   const alabasterCol = useMemo(() => new THREE.Color("#F0F1FA"), []);
+
+  // Defer shuttle GLB fetch until browser is idle after initial mount (preloader/Rocket paint first)
+  useEffect(() => {
+    const trigger = () => {
+      if (shuttleQueuedRef.current) return;
+      shuttleQueuedRef.current = true;
+      setLoadShuttle(true);
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(trigger, { timeout: 2200 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(trigger, 1400);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(0.05, rawDelta);
     timeScale.current = THREE.MathUtils.lerp(timeScale.current, holdingRef.current ? 0.15 : 1, dt * 6);
     clockRef.current += dt * timeScale.current;
     const p = progressRef.current;
+
+    // Also start fetching immediately if the visitor scrolls early before idle fires
+    if (!shuttleQueuedRef.current && p > 0.12) {
+      shuttleQueuedRef.current = true;
+      setLoadShuttle(true);
+    }
 
     const camZ =
       p < 0.42
@@ -1255,12 +1285,37 @@ function Rig({
       <OrbitalSatellites progressRef={progressRef} clockRef={clockRef} />
       <GlassShatterPlane progressRef={progressRef} />
 
-      <SceneErrorBoundary fallback={null}>
+      <SceneErrorBoundary label="Earth" fallback={null}>
         <Suspense fallback={null}>
           <TexturedNASAEarth progressRef={progressRef} clockRef={clockRef} />
+        </Suspense>
+      </SceneErrorBoundary>
+
+      <SceneErrorBoundary label="Rocket" fallback={null}>
+        <Suspense fallback={null}>
           <AssemblingRocket progressRef={progressRef} clockRef={clockRef} />
-          <SpaceShuttleFlyby progressRef={progressRef} clockRef={clockRef} holdingRef={holdingRef} />
-          <HeroAstronaut progressRef={progressRef} clockRef={clockRef} dragThrustRef={dragThrustRef} />
+        </Suspense>
+      </SceneErrorBoundary>
+
+      <SceneErrorBoundary label="Shuttle" fallback={null}>
+        <Suspense fallback={null}>
+          {loadShuttle && (
+            <SpaceShuttleFlyby
+              progressRef={progressRef}
+              clockRef={clockRef}
+              holdingRef={holdingRef}
+            />
+          )}
+        </Suspense>
+      </SceneErrorBoundary>
+
+      <SceneErrorBoundary label="Astronaut" fallback={null}>
+        <Suspense fallback={null}>
+          <HeroAstronaut
+            progressRef={progressRef}
+            clockRef={clockRef}
+            dragThrustRef={dragThrustRef}
+          />
         </Suspense>
       </SceneErrorBoundary>
     </>
